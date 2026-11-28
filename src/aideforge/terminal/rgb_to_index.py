@@ -79,7 +79,7 @@ def _hex_to_rgb(hex_color: str) -> RgbColor:
         hex_color = "".join(c * 2 for c in hex_color)
     if len(hex_color) != 6:
         raise ValueError("Hex color must be 6 characters")
-    return RgbColor(int(hex_color[i : i + 2], 16) for i in (0, 2, 4))
+    return RgbColor(*(int(hex_color[i : i + 2], 16) for i in (0, 2, 4)))
 
 
 def _rgb_to_xyz(color: RgbColor) -> XyzColor:
