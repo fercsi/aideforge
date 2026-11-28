@@ -43,7 +43,7 @@ class CommandExecutor:
         self._aliases: dict[str, BaseCommand] = {}
         if not isinstance(assistant, AbstractAssistant):
             raise ValueError(
-                f"Expected an AbstractAssistant, "
+                "Expected an AbstractAssistant, "
                 "got {type(assistant).__name__} instead."
             )
         self._assistant = assistant
@@ -75,7 +75,7 @@ class CommandExecutor:
             aliases = command.aliases
             if not isinstance(aliases, list):
                 raise ValueError(
-                    f"Expected list of aliases, "
+                    "Expected list of aliases, "
                     "got {type(aliases).__name__} instead."
                 )
             for alias in aliases:
@@ -112,9 +112,9 @@ class CommandExecutor:
         if err:
             return InvalidArgument(error_message=str(err))
         try:
-            assert hasattr(
-                args, "func"
-            ), f"Command '{name}' does not have an execution path."
+            assert hasattr(args, "func"), (
+                f"Command '{name}' does not have an execution path."
+            )
             return args.func(args)
         except AssertionError as exc:
             return InternalError.from_exception(exc)

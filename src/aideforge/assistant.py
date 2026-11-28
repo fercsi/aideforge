@@ -1,23 +1,12 @@
 # TODO: failures in prompt/command might prevent session storage
 import re
 import shlex
-from collections.abc import Mapping
+from collections.abc import AsyncGenerator, Generator, Mapping
 from copy import deepcopy
 from datetime import datetime
 from functools import partial
 from types import MappingProxyType
-from typing import (
-    Annotated,
-    Any,
-    AsyncGenerator,
-    Callable,
-    Generator,
-    TypeAlias,
-    Union,
-)
-
-from langchain_core.callbacks import BaseCallbackHandler
-from pydantic import Field
+from typing import Any, TypeAlias
 
 from aideforge.abc.agent_blueprint import AbstractAgentBlueprint
 from aideforge.abc.agent_runtime import AbstractAgentRuntime
@@ -30,11 +19,6 @@ from aideforge.agent.types import ActionRequest, ApprovalDecision
 from aideforge.command_executor import CommandExecutor
 from aideforge.commands import default_commands
 from aideforge.results import (
-    CommandError,
-    CommandSuccess,
-    LlmError,
-    LlmResponse,
-    PromptError,
     PromptResult,
 )
 from aideforge.storage import MemoryStorage
@@ -46,16 +30,15 @@ from aideforge.structs.settings import (
     BaseSettings,
     SettingsGroup,
     get_settings_type,
-    validate_settings,
 )
-from aideforge.structs.theme import Theme, theme_collection
+from aideforge.structs.theme import theme_collection
 from aideforge.tools import ToolBlueprintType
 
 __all__ = [
     "Assistant",
     "AssistantSettingsInputType",
     "AssistantAgentsInputType",
-    ]
+]
 
 
 DEFAULT_DESCRIPTION = (
@@ -69,9 +52,9 @@ DEFAULT_DESCRIPTION = (
 #:
 #: Can be a single BaseSettings instance, a dictionary, or a list of
 #: BaseSettings instances or dictionaries.
-AssistantSettingsInputType: TypeAlias = Union[
-    BaseSettings, dict[str, Any], list[BaseSettings | dict[str, Any]]
-]
+AssistantSettingsInputType: TypeAlias = (
+    BaseSettings | dict[str, Any] | list[BaseSettings | dict[str, Any]]
+)
 
 #: Type alias for assistant agents input.
 #:
@@ -578,7 +561,7 @@ class Assistant(AbstractAssistant, TemplateResolver):
             if value is not None:
                 return value
 
-    def _resolve_session(self, name:str, fmt:str) -> str | None:
+    def _resolve_session(self, name: str, fmt: str) -> str | None:
         # {session_id}      SessionState ID
         # {sn}              Serial number of current input
         if name == "session_id" and fmt == "":
@@ -586,7 +569,7 @@ class Assistant(AbstractAssistant, TemplateResolver):
         if name == "sn" and fmt == "":
             return str(self._session.input_count + 1)
 
-    def _resolve_agent(self, name:str, fmt:str) -> str | None:
+    def _resolve_agent(self, name: str, fmt: str) -> str | None:
         # {agent}           Agent's name
         # {model}           LL Model's name
         # {model_provider}  LLM provider's name
@@ -602,7 +585,7 @@ class Assistant(AbstractAssistant, TemplateResolver):
         if name == "model_provider" and fmt == "":
             return self._get_current_agent().state.llm.provider
 
-    def _resolve_context(self, name:str, fmt:str) -> str | None:
+    def _resolve_context(self, name: str, fmt: str) -> str | None:
         # {context} Context size
         #           "a" - automatic format: B if size <10000 (default)
         #           "b" - in B
@@ -622,7 +605,7 @@ class Assistant(AbstractAssistant, TemplateResolver):
                     str(round(100 * size / maxsize, 1)).replace(".0", "") + "%"
                 )
 
-    def _resolve_token(self, name:str, fmt:str) -> str | None:
+    def _resolve_token(self, name: str, fmt: str) -> str | None:
         # {tokens} Last run's token count
         #          "i"/"o"/"t"/"r" - input, output (default), total, reasoning tokens
         #          "a"/"b"/"k" - auto, byte, kbyte size
@@ -649,7 +632,8 @@ class Assistant(AbstractAssistant, TemplateResolver):
                 if formatted is not None:
                     return formatted
 
-def _resolve_datetime(name:str, fmt:str) -> str | None:
+
+def _resolve_datetime(name: str, fmt: str) -> str | None:
     # {time}            Time
     #                   "hm" - in hh:mm format (default format)
     #                   "hms" - in hh:mm:ss format
@@ -666,6 +650,7 @@ def _resolve_datetime(name:str, fmt:str) -> str | None:
             return datetime.now().strftime("%m-%d")
         elif fmt in ("ymd", ""):
             return datetime.now().strftime("%Y-%m-%d")
+
 
 def _format_size(size: int | None, fmt: str) -> str | None:
     # None means, formatting refused (this formatter cannot handle it)

@@ -3,12 +3,10 @@ from unittest.mock import MagicMock
 import pytest
 
 from aideforge.abc.assistant import AbstractAssistant
-from aideforge.abc.command import BaseCommand, CommandArgumentError
+from aideforge.abc.command import BaseCommand
 from aideforge.command_executor import CommandExecutor
 from aideforge.results import (
     CommandExecutionError,
-    CommandResult,
-    InternalError,
     InvalidArgument,
     Success,
     UnknownCommand,
@@ -33,50 +31,56 @@ class TestCommandExecutor:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def execute(self, args):
                 return Success()
-        
+
         executor = CommandExecutor(self.mock_assistant)
         executor.register_command(TestCommand)
-        
+
         assert "test" in executor._commands
         assert executor._commands["test"].name == "test"
 
     def test_register_command_no_name_raises(self):
         class TestCommand(BaseCommand):
             description = "Test command"
-            
+
             def execute(self, args):
                 return Success()
-        
+
         executor = CommandExecutor(self.mock_assistant)
-        with pytest.raises(ValueError, match="Command must define a valid 'name' attribute"):
+        with pytest.raises(
+            ValueError, match="Command must define a valid 'name' attribute"
+        ):
             executor.register_command(TestCommand)
 
     def test_register_command_empty_name_raises(self):
         class TestCommand(BaseCommand):
             name = ""
             description = "Test command"
-            
+
             def execute(self, args):
                 return Success()
-        
+
         executor = CommandExecutor(self.mock_assistant)
-        with pytest.raises(ValueError, match="Command must define a valid 'name' attribute"):
+        with pytest.raises(
+            ValueError, match="Command must define a valid 'name' attribute"
+        ):
             executor.register_command(TestCommand)
 
     def test_register_command_duplicate_raises(self):
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def execute(self, args):
                 return Success()
-        
+
         executor = CommandExecutor(self.mock_assistant)
         executor.register_command(TestCommand)
-        with pytest.raises(ValueError, match="Command 'test' is already registered"):
+        with pytest.raises(
+            ValueError, match="Command 'test' is already registered"
+        ):
             executor.register_command(TestCommand)
 
     def test_register_command_with_aliases(self):
@@ -84,13 +88,13 @@ class TestCommandExecutor:
             name = "test"
             aliases = ["t", "test_alias"]
             description = "Test command"
-            
+
             def execute(self, args):
                 return Success()
-        
+
         executor = CommandExecutor(self.mock_assistant)
         executor.register_command(TestCommand)
-        
+
         assert "test" in executor._commands
         assert "t" in executor._aliases
         assert "test_alias" in executor._aliases
@@ -101,10 +105,10 @@ class TestCommandExecutor:
             name = "test"
             aliases = "not a list"
             description = "Test command"
-            
+
             def execute(self, args):
                 return Success()
-        
+
         executor = CommandExecutor(self.mock_assistant)
         with pytest.raises(ValueError, match="Expected list of aliases"):
             executor.register_command(TestCommand)
@@ -113,22 +117,22 @@ class TestCommandExecutor:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def setup(self, parser, subparsers, **kwargs):
                 parser.add_argument("--value", type=str, default="default")
-            
+
             def execute(self, args):
                 return Success()
-        
+
         executor = CommandExecutor(self.mock_assistant)
         executor.register_command(TestCommand)
-        
+
         result = executor.execute_command("test", ["--value", "hello"])
         assert isinstance(result, Success)
 
     def test_execute_command_unknown(self):
         executor = CommandExecutor(self.mock_assistant)
-        
+
         result = executor.execute_command("unknown", [])
         assert isinstance(result, UnknownCommand)
         assert "not found" in result.error_message
@@ -137,16 +141,16 @@ class TestCommandExecutor:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def setup(self, parser, subparsers, **kwargs):
                 parser.add_argument("--required", required=True)
-            
+
             def execute(self, args):
                 return Success()
-        
+
         executor = CommandExecutor(self.mock_assistant)
         executor.register_command(TestCommand)
-        
+
         result = executor.execute_command("test", [])
         assert isinstance(result, InvalidArgument)
         assert "required" in result.error_message.lower()
@@ -155,13 +159,13 @@ class TestCommandExecutor:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def execute(self, args):
                 raise ValueError("Execution failed")
-        
+
         executor = CommandExecutor(self.mock_assistant)
         executor.register_command(TestCommand)
-        
+
         result = executor.execute_command("test", [])
         assert isinstance(result, CommandExecutionError)
         assert "Execution failed" in result.error_message
@@ -170,18 +174,18 @@ class TestCommandExecutor:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def setup(self, parser, subparsers, **kwargs):
                 parser.add_argument("--fail", action="store_true")
-            
+
             def execute(self, args):
                 if args.fail:
                     raise RuntimeError("Test error")
                 return Success()
-        
+
         executor = CommandExecutor(self.mock_assistant)
         executor.register_command(TestCommand)
-        
+
         result = executor.execute_command("test", ["--fail"])
         assert isinstance(result, CommandExecutionError)
         assert "Test error" in result.error_message
@@ -190,13 +194,13 @@ class TestCommandExecutor:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def execute(self, args):
                 return Success()
-        
+
         executor = CommandExecutor(self.mock_assistant)
         executor.register_command(TestCommand)
-        
+
         commands = executor.commands
         assert "test" in commands
         assert commands["test"].name == "test"
@@ -210,25 +214,26 @@ class TestCommandExecutorWithSubcommands:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def setup(self, parser, subparsers, **kwargs):
                 subparsers_action = parser.add_subparsers(required=False)
                 sub = subparsers_action.add_parser("sub1", description="Sub 1")
                 sub.set_defaults(func=self.sub1)
                 subparsers["sub1"] = sub
-            
+
             def sub1(self, args):
                 from aideforge.results import CommandOutput
+
                 return CommandOutput(content="sub1 executed")
-            
+
             def execute(self, args):
                 return Success()
-        
+
         executor = CommandExecutor(self.mock_assistant)
         executor.register_command(TestCommand)
-        
+
         result = executor.execute_command("test", ["sub1"])
-        assert hasattr(result, 'content')
+        assert hasattr(result, "content")
         assert result.content == "sub1 executed"
 
 

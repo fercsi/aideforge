@@ -2,7 +2,6 @@ from argparse import Namespace
 
 from aideforge.abc.command import BaseCommand, CommandArgumentParser
 from aideforge.results import (
-    CommandExecutionError,
     CommandOutput,
     CommandResult,
     InvalidArgument,

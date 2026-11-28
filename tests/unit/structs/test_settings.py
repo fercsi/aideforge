@@ -40,9 +40,7 @@ class TestDisplaySettings:
 
     def test_custom_values(self):
         ds = DisplaySettings(
-            prompt_string="> ",
-            thinking=ThinkingOption.ALL,
-            show_warnings=True
+            prompt_string="> ", thinking=ThinkingOption.ALL, show_warnings=True
         )
         assert ds.prompt_string == "> "
         assert ds.thinking == ThinkingOption.ALL
@@ -140,7 +138,9 @@ class TestSettingsRegistry:
         assert result.value == 100
 
     def test_validate_settings_unknown_domain_raises(self):
-        with pytest.raises(ValueError, match="Unknown settings domain: unknown"):
+        with pytest.raises(
+            ValueError, match="Unknown settings domain: unknown"
+        ):
             validate_settings({"domain": "unknown"})
 
     def test_get_settings_type(self):

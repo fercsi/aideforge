@@ -26,6 +26,7 @@ __all__ = [
     "validate_settings",
 ]
 
+
 class ThinkingOption(StrEnum):
     """Thinking options.
 
@@ -42,6 +43,7 @@ class ThinkingOption(StrEnum):
     DETAILS
         Show all information with details, like IDs
     """
+
     OFF = "off"
     TEXT = "text"
     TOOL = "tool"
@@ -54,14 +56,14 @@ class BaseSettings(BaseStruct):
 
     kind: Literal["settings"] = Field(
         default="settings",
-        description="The type identifier, always \"settings\".",
+        description='The type identifier, always "settings".',
     )
     version: Literal[1] = Field(
         default=1,
         description="Schema version.",
     )
     domain: str = Field(
-        ..., description="The settings domain name (e.g., \"assistant\", \"ui\")."
+        ..., description='The settings domain name (e.g., "assistant", "ui").'
     )
 
     # Metadata
@@ -69,7 +71,7 @@ class BaseSettings(BaseStruct):
     """*Model metadata*.
     Format string for storage name, interpolated with the struct instance.
     """
-    kinds: ClassVar["settings"] = "settings"
+    kinds: ClassVar[Literal["settings"]] = "settings"
     """*Model metadata*.
     Sub-directory for grouping settings.
     """
@@ -272,7 +274,7 @@ class SettingsGroup:
     >>> settings["display", "prompt_string"] = "> "
     >>> display = settings["display"]
     >>> print(display.prompt_string)
-    > 
+    >
     """
 
     _settings: dict[str, BaseSettings]
@@ -516,7 +518,7 @@ class SettingsGroup:
         """
         theme_names = self._storage.list_structs(Theme)
         names_set = set(self._themes.keys()) | {theme_names}
-        return list(sorted(names_set))
+        return sorted(names_set)
 
     def set_theme(self, theme_name: str) -> Exception | None:
         """Load and register a theme by name.
@@ -566,15 +568,13 @@ class AssistantSettings(BaseSettings):
 
     domain: Literal["assistant"] = Field(
         default="assistant",
-        description="The settings domain, always \"assistant\".",
+        description='The settings domain, always "assistant".',
     )
     history: HistorySettings = Field(
         default_factory=HistorySettings,
         description="Command history configuration.",
     )
-    llm: LlmConfig = Field(
-        ..., description="Default LLM for Assistant"
-    )
+    llm: LlmConfig = Field(..., description="Default LLM for Assistant")
 
 
 @serializable_settings("ui")
@@ -583,7 +583,7 @@ class UiSettings(BaseSettings):
 
     domain: Literal["ui"] = Field(
         default="ui",
-        description="The settings domain, always \"ui\".",
+        description='The settings domain, always "ui".',
     )
     theme: str = Field(
         default="default",

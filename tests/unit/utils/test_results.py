@@ -65,7 +65,7 @@ class TestUnknownCommand:
         assert e.model_dump() == {
             "status": "error",
             "error_message": "cmd not found",
-            "error_code": "unknown_command"
+            "error_code": "unknown_command",
         }
 
 
@@ -93,7 +93,7 @@ class TestInternalError:
             error_message="internal",
             type="ValueError",
             message="bad value",
-            args=[]
+            args=[],
         )
         assert e.error_code == ErrorCode.INTERNAL_ERROR
 
@@ -189,10 +189,7 @@ class TestDiscriminatedUnions:
 
     def test_command_error_internal_error(self):
         ce: CommandError = InternalError(
-            error_message="internal",
-            type="Error",
-            message="msg",
-            args=[]
+            error_message="internal", type="Error", message="msg", args=[]
         )
         assert ce.error_code == "internal_error"
 

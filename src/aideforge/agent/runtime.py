@@ -6,10 +6,11 @@ import asyncio
 # import io
 import os
 import warnings
+from collections.abc import AsyncGenerator, Awaitable, Callable
 
 # from contextlib import redirect_stderr
 from threading import Lock
-from typing import Any, AsyncGenerator, Awaitable, Callable
+from typing import Any
 
 # SUPRESS HUGGINGFACE WARNINGS
 # ============================
@@ -42,7 +43,6 @@ from langchain.chat_models import BaseChatModel, init_chat_model
 from langchain.messages import (
     HumanMessage,
     RemoveMessage,
-    SystemMessage,
     trim_messages,
 )
 from langgraph.checkpoint.memory import InMemorySaver
@@ -54,8 +54,8 @@ from aideforge.abc.agent_runtime import AbstractAgentRuntime
 from aideforge.abc.callback import AgentCallbackHandler
 from aideforge.abc.storage import AbstractStorage
 from aideforge.agent.types import ActionRequest, AgentSetup, ApprovalDecision
-from aideforge.results import InternalError, LlmError, LlmResponse
-from aideforge.structs.agent import AgentConfig, ContextConfig, ContextInfo
+from aideforge.results import LlmError, LlmResponse
+from aideforge.structs.agent import AgentConfig, ContextInfo
 from aideforge.structs.llm import LlmConfig
 from aideforge.structs.session import AgentState
 from aideforge.tools import ToolPolicy
@@ -87,7 +87,7 @@ class AgentRuntime(AbstractAgentRuntime):
             Storage backend for retrieving content resources. If ``None``,
             resources can be implemented only with their inline content.
         """
-        #self._setup = setup.model_copy(deep=True) some fields cannot be copied
+        # self._setup = setup.model_copy(deep=True) some fields cannot be copied
         self._setup = setup
         self._config = config.model_copy(deep=True)
 
@@ -150,7 +150,9 @@ class AgentRuntime(AbstractAgentRuntime):
         prompt: str,
         *,
         thread_idx: int = 0,
-        callbacks: AgentCallbackHandler | list[AgentCallbackHandler] | None = None,
+        callbacks: AgentCallbackHandler
+        | list[AgentCallbackHandler]
+        | None = None,
     ) -> Generator[ActionRequest, ApprovalDecision, LlmResponse | LlmError]:
         raise NotImplementedError(
             "Synchron version of prompt processor is not implemented, yet"
@@ -161,7 +163,9 @@ class AgentRuntime(AbstractAgentRuntime):
         prompt: str,
         *,
         thread_idx: int = 0,
-        callbacks: AgentCallbackHandler | list[AgentCallbackHandler] | None = None,
+        callbacks: AgentCallbackHandler
+        | list[AgentCallbackHandler]
+        | None = None,
     ) -> AsyncGenerator[
         ActionRequest | LlmResponse | LlmError, ApprovalDecision
     ]:
@@ -283,7 +287,7 @@ class AgentRuntime(AbstractAgentRuntime):
             else:
                 err_msg = str(exc)
             yield LlmError(error_message=err_msg)
-            #yield InternalError.from_exception(exc)
+            # yield InternalError.from_exception(exc)
 
     def change_llm(self, llm_config: LlmConfig) -> None:
         if hasattr(self, "llm_config"):

@@ -119,9 +119,9 @@ class CommandExecutionError(Error):
         The specific error code for command execution errors.
     """
 
-    error_code: Literal[
+    error_code: Literal[ErrorCode.COMMAND_EXECUTION_ERROR] = (
         ErrorCode.COMMAND_EXECUTION_ERROR
-    ] = ErrorCode.COMMAND_EXECUTION_ERROR
+    )
 
 
 class LlmError(Error):

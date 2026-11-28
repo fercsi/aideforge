@@ -1,5 +1,5 @@
 import asyncio
-from typing import Any, TypeVar, abstractmethod
+from typing import Any, abstractmethod
 
 from aideforge.structs.theme import Theme
 
@@ -8,11 +8,12 @@ from .lifecycle import Lifecycle
 __all__ = ["Terminal"]
 
 
-#>class Region(BaseModel):
-#>    x1: int
-#>    y1: int
-#>    x2: int
-#>    y2: int
+# class Region(BaseModel):
+#     x1: int
+#     y1: int
+#     x2: int
+#     y2: int
+
 
 class Terminal(Lifecycle):
     """Abstract base class for terminal implementations.
@@ -45,9 +46,9 @@ class Terminal(Lifecycle):
         """
         ...
 
-#>    @abstractmethod
-#>    def define_pane(self, name: str, region: Region) -> None:
-#>        ...
+    # @abstractmethod
+    # def define_pane(self, name: str, region: Region) -> None:
+    #     ...
 
     @abstractmethod
     def set_history(self, history: list[str]) -> None:

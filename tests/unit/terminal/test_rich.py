@@ -1,9 +1,7 @@
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import patch
 
 import pytest
-from pydantic import ValidationError
 
-from aideforge.abc.terminal import Terminal
 from aideforge.structs.theme import (
     DecorationType,
     TextStyle,
@@ -37,7 +35,10 @@ class TestRichTerminal:
 
     def test_set_theme(self):
         terminal = RichTerminal()
-        theme = Theme(name="test", text_styles=TextStyles(prompt_string=TextStyle(color="red")))
+        theme = Theme(
+            name="test",
+            text_styles=TextStyles(prompt_string=TextStyle(color="red")),
+        )
         terminal.set_theme(theme)
         # Should not raise
 
@@ -49,13 +50,13 @@ class TestRichTerminal:
 
     def test_input_without_style(self):
         terminal = RichTerminal()
-        with patch.object(terminal, 'input', return_value='test') as mock_input:
+        with patch.object(terminal, "input", return_value="test") as mock_input:
             result = terminal.input("prompt> ")
         assert result == "test"
 
     def test_input_with_style(self):
         terminal = RichTerminal()
-        with patch.object(terminal, 'input', return_value='test') as mock_input:
+        with patch.object(terminal, "input", return_value="test") as mock_input:
             result = terminal.input("prompt> ", style="prompt_string")
         assert result == "test"
 
@@ -139,8 +140,8 @@ class TestToRichTheme:
             name="test",
             text_styles=TextStyles(
                 prompt_string=TextStyle(color="green"),
-                response=TextStyle(color="yellow", bold=True)
-            )
+                response=TextStyle(color="yellow", bold=True),
+            ),
         )
         rich_theme = _to_rich_theme(theme)
         assert rich_theme is not None

@@ -6,7 +6,9 @@ from aideforge.structs.llm import LlmConfig
 
 class TestLlmConfig:
     def test_creation_with_all_fields(self):
-        llm = LlmConfig(model="gpt-4", provider="openai", parameters={"temperature": 0.7})
+        llm = LlmConfig(
+            model="gpt-4", provider="openai", parameters={"temperature": 0.7}
+        )
         assert llm.kind == "llm"
         assert llm.version == 1
         assert llm.model == "gpt-4"
@@ -36,10 +38,18 @@ class TestLlmConfig:
             LlmConfig(provider="openai")
 
     def test_hashable(self):
-        llm1 = LlmConfig(model="gpt-4", provider="openai", parameters={"temperature": 0.7})
-        llm2 = LlmConfig(model="gpt-4", provider="openai", parameters={"temperature": 0.7})
-        llm3 = LlmConfig(model="gpt-4", provider="openai", parameters={"temperature": 0.5})
-        llm4 = LlmConfig(model="gpt-3.5", provider="openai", parameters={"temperature": 0.7})
+        llm1 = LlmConfig(
+            model="gpt-4", provider="openai", parameters={"temperature": 0.7}
+        )
+        llm2 = LlmConfig(
+            model="gpt-4", provider="openai", parameters={"temperature": 0.7}
+        )
+        llm3 = LlmConfig(
+            model="gpt-4", provider="openai", parameters={"temperature": 0.5}
+        )
+        llm4 = LlmConfig(
+            model="gpt-3.5", provider="openai", parameters={"temperature": 0.7}
+        )
 
         assert hash(llm1) == hash(llm2)
         assert hash(llm1) != hash(llm3)
@@ -61,8 +71,8 @@ class TestLlmConfig:
                 "temperature": 0.7,
                 "top_p": 0.9,
                 "stop_sequences": ["\n", "END"],
-                "nested": {"key": "value"}
-            }
+                "nested": {"key": "value"},
+            },
         )
         llm2 = LlmConfig(
             model="gpt-4",
@@ -71,20 +81,16 @@ class TestLlmConfig:
                 "temperature": 0.7,
                 "top_p": 0.9,
                 "stop_sequences": ["\n", "END"],
-                "nested": {"key": "value"}
-            }
+                "nested": {"key": "value"},
+            },
         )
         assert hash(llm1) == hash(llm2)
 
     def test_parameters_different_order_same_hash(self):
         llm1 = LlmConfig(
-            model="gpt-4",
-            provider="openai",
-            parameters={"a": 1, "b": 2}
+            model="gpt-4", provider="openai", parameters={"a": 1, "b": 2}
         )
         llm2 = LlmConfig(
-            model="gpt-4",
-            provider="openai",
-            parameters={"b": 2, "a": 1}
+            model="gpt-4", provider="openai", parameters={"b": 2, "a": 1}
         )
         assert hash(llm1) == hash(llm2)

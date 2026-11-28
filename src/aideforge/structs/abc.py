@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, ClassVar, Literal, cast, get_args
+from typing import Any, ClassVar, Literal, cast
 
 from pydantic import BaseModel, Field
 

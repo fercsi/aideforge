@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any, Callable
+from typing import Any
 
 from langchain.agents.middleware import InterruptOnConfig
 from langchain.messages import SystemMessage
 from langchain.tools import BaseTool
-from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.tools import StructuredTool
 
 from aideforge.abc.agent_blueprint import AbstractAgentBlueprint

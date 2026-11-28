@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typing import AsyncGenerator, Generator
+    from collections.abc import AsyncGenerator, Generator
 
     from aideforge.abc.callback import AgentCallbackHandler
     from aideforge.abc.storage import AbstractStorage
@@ -111,7 +111,9 @@ class AbstractAgentRuntime(ABC):
         prompt: str,
         *,
         thread_idx: int = 0,
-        callbacks: AgentCallbackHandler | list[AgentCallbackHandler] | None = None,
+        callbacks: AgentCallbackHandler
+        | list[AgentCallbackHandler]
+        | None = None,
     ) -> Generator[ActionRequest, ApprovalDecision, LlmResponse | LlmError]:
         r"""Create a processor to process a user prompt and return the result.
 
@@ -169,7 +171,9 @@ class AbstractAgentRuntime(ABC):
         prompt: str,
         *,
         thread_idx: int = 0,
-        callbacks: AgentCallbackHandler | list[AgentCallbackHandler] | None = None,
+        callbacks: AgentCallbackHandler
+        | list[AgentCallbackHandler]
+        | None = None,
     ) -> AsyncGenerator[
         ActionRequest | LlmResponse | LlmError, ApprovalDecision
     ]:

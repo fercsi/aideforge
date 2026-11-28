@@ -25,6 +25,7 @@ class AgentCheckpointStoreProtocol(Protocol):
     implementation requirements. Concrete integrations are responsible for
     ensuring compatibility with the agent runtime that consumes them.
     """
+
     ...
 
 

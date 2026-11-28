@@ -1,5 +1,3 @@
-from unittest.mock import MagicMock
-
 import pytest
 
 from aideforge.abc.agent_blueprint import AbstractAgentBlueprint
@@ -18,17 +16,17 @@ class TestAbstractAgentBlueprint:
 
     def test_abstract_methods(self):
         # Verify the abstract methods are defined
-        assert hasattr(AbstractAgentBlueprint, 'instantiate')
-        assert hasattr(AbstractAgentBlueprint, 'restore')
-        
+        assert hasattr(AbstractAgentBlueprint, "instantiate")
+        assert hasattr(AbstractAgentBlueprint, "restore")
+
         # Check they are abstract
         assert AbstractAgentBlueprint.instantiate.__isabstractmethod__
         assert AbstractAgentBlueprint.restore.__isabstractmethod__
 
     def test_properties(self):
         # name and config properties should be defined
-        assert hasattr(AbstractAgentBlueprint, 'name')
-        assert hasattr(AbstractAgentBlueprint, 'config')
+        assert hasattr(AbstractAgentBlueprint, "name")
+        assert hasattr(AbstractAgentBlueprint, "config")
 
 
 class TestAgentToolProtocol:
@@ -48,10 +46,10 @@ class TestTerminal:
 
     def test_abstract_methods(self):
         # Verify required methods
-        assert hasattr(Terminal, 'input')
-        assert hasattr(Terminal, 'print')
-        assert hasattr(Terminal, 'set_theme')
-        assert hasattr(Terminal, 'set_history')
+        assert hasattr(Terminal, "input")
+        assert hasattr(Terminal, "print")
+        assert hasattr(Terminal, "set_theme")
+        assert hasattr(Terminal, "set_history")
 
 
 class TestAbstractStorage:
@@ -61,15 +59,15 @@ class TestAbstractStorage:
 
     def test_abstract_methods(self):
         # Verify required methods
-        assert hasattr(AbstractStorage, 'retrieve_resource')
-        assert hasattr(AbstractStorage, 'store_resource')
-        assert hasattr(AbstractStorage, 'retrieve_struct')
-        assert hasattr(AbstractStorage, 'store_struct')
-        assert hasattr(AbstractStorage, 'list_structs')
-        assert hasattr(AbstractStorage, 'store_struct_increment')
-        assert hasattr(AbstractStorage, 'prepare')
-        assert hasattr(AbstractStorage, 'cleanup')
-        assert hasattr(AbstractStorage, 'get_checkpoint_store')
+        assert hasattr(AbstractStorage, "retrieve_resource")
+        assert hasattr(AbstractStorage, "store_resource")
+        assert hasattr(AbstractStorage, "retrieve_struct")
+        assert hasattr(AbstractStorage, "store_struct")
+        assert hasattr(AbstractStorage, "list_structs")
+        assert hasattr(AbstractStorage, "store_struct_increment")
+        assert hasattr(AbstractStorage, "prepare")
+        assert hasattr(AbstractStorage, "cleanup")
+        assert hasattr(AbstractStorage, "get_checkpoint_store")
 
 
 class TestAbstractAgentRuntime:
@@ -79,13 +77,13 @@ class TestAbstractAgentRuntime:
 
     def test_abstract_methods(self):
         # Verify required methods/properties
-        assert hasattr(AbstractAgentRuntime, 'name')
-        assert hasattr(AbstractAgentRuntime, 'agent_id')
-        assert hasattr(AbstractAgentRuntime, 'state')
-        assert hasattr(AbstractAgentRuntime, 'change_llm')
-        assert hasattr(AbstractAgentRuntime, 'set_tool_policy')
-        assert hasattr(AbstractAgentRuntime, 'prompt_processor')
-        assert hasattr(AbstractAgentRuntime, 'aprompt_processor')
+        assert hasattr(AbstractAgentRuntime, "name")
+        assert hasattr(AbstractAgentRuntime, "agent_id")
+        assert hasattr(AbstractAgentRuntime, "state")
+        assert hasattr(AbstractAgentRuntime, "change_llm")
+        assert hasattr(AbstractAgentRuntime, "set_tool_policy")
+        assert hasattr(AbstractAgentRuntime, "prompt_processor")
+        assert hasattr(AbstractAgentRuntime, "aprompt_processor")
 
 
 class TestAgentCallbackHandler:
@@ -105,7 +103,7 @@ class TestBaseCommand:
     def test_requires_execute_method(self):
         # BaseCommand requires execute method - but pydantic might allow it
         # Let's just verify the class structure
-        assert hasattr(BaseCommand, 'execute')
+        assert hasattr(BaseCommand, "execute")
 
 
 if __name__ == "__main__":

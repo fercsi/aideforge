@@ -73,7 +73,7 @@ class TestTextStyles:
     def test_with_dict_values(self):
         tss = TextStyles(
             prompt_string={"color": "green"},
-            response={"color": "yellow", "bold": True}
+            response={"color": "yellow", "bold": True},
         )
         assert tss.prompt_string.color == "green"
         assert tss.response.color == "yellow"
@@ -82,7 +82,7 @@ class TestTextStyles:
     def test_with_textstyle_objects(self):
         tss = TextStyles(
             prompt_string=TextStyle(color="red"),
-            welcome_message=TextStyle(color="blue", bold=True)
+            welcome_message=TextStyle(color="blue", bold=True),
         )
         assert isinstance(tss.prompt_string, TextStyle)
         assert tss.prompt_string.color == "red"
@@ -136,8 +136,8 @@ class TestTheme:
             name="custom",
             text_styles=TextStyles(
                 prompt_string=TextStyle(color="magenta"),
-                error=TextStyle(color="red", bold=True)
-            )
+                error=TextStyle(color="red", bold=True),
+            ),
         )
         assert theme.text_styles.prompt_string.color == "magenta"
         assert theme.text_styles.error.color == "red"

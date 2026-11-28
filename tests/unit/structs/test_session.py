@@ -4,7 +4,7 @@ from pydantic import ValidationError
 from aideforge.structs.agent import AgentConfig, ContextInfo
 from aideforge.structs.llm import LlmConfig
 from aideforge.structs.session import AgentState, SessionState
-from aideforge.utils import IdType, create_id
+from aideforge.utils import create_id
 
 
 class TestAgentState:
@@ -13,11 +13,7 @@ class TestAgentState:
         llm_config = LlmConfig(model="gpt-4", provider="openai")
         threads = [create_id("thread") for _ in range(2)]
 
-        state = AgentState(
-            config=agent_config,
-            threads=threads,
-            llm=llm_config
-        )
+        state = AgentState(config=agent_config, threads=threads, llm=llm_config)
         assert state.config.name == "test_agent"
         assert len(state.threads) == 2
         assert state.llm.model == "gpt-4"
@@ -37,7 +33,7 @@ class TestAgentState:
             threads=threads,
             llm=llm_config,
             tool_policy=tool_policy,
-            env=env
+            env=env,
         )
         assert state.tool_policy == tool_policy
         assert state.env == env
@@ -83,20 +79,18 @@ class TestSessionState:
         agent_config = AgentConfig(name="agent1")
         llm_config = LlmConfig(model="gpt-4", provider="openai")
         agent_id = create_id("agent")
-        agent_state = AgentState(config=agent_config, threads=[create_id("thread")], llm=llm_config)
+        agent_state = AgentState(
+            config=agent_config, threads=[create_id("thread")], llm=llm_config
+        )
 
         session = SessionState(
-            agents={agent_id: agent_state},
-            current_agent=agent_id
+            agents={agent_id: agent_state}, current_agent=agent_id
         )
         assert agent_id in session.agents
         assert session.current_agent == agent_id
 
     def test_with_history(self):
-        session = SessionState(
-            history=["prompt1", "prompt2"],
-            input_count=2
-        )
+        session = SessionState(history=["prompt1", "prompt2"], input_count=2)
         assert session.history == ["prompt1", "prompt2"]
         assert session.input_count == 2
 

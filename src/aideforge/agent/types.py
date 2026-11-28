@@ -1,10 +1,8 @@
-from dataclasses import dataclass
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any, Callable
+from typing import Any
 
 from langchain.messages import SystemMessage
 from langchain.tools import BaseTool
-from langchain_core.callbacks import BaseCallbackHandler
 from pydantic import BaseModel, ConfigDict, Field
 
 from aideforge.structs.llm import LlmConfig
@@ -16,6 +14,7 @@ __all__ = [
     "ActionRequest",
     "ApprovalDecision",
 ]
+
 
 class ActionRequest(BaseModel):
     """Represents a request to invoke a tool, pending human approval.

@@ -55,7 +55,9 @@ class TestBaseStruct:
             version: int = 1
 
         s = MyStruct(kind="test", version=1)
-        with pytest.raises(AttributeError, match="does not support.*created_at"):
+        with pytest.raises(
+            AttributeError, match="does not support.*created_at"
+        ):
             _ = s.created_at
 
     def test_created_at_with_event_id(self):
@@ -122,7 +124,7 @@ class TestChangeProperty:
         event = ChangeProperty(
             property_name="test_prop",
             new_value="new_value",
-            change_type="replace"
+            change_type="replace",
         )
         assert event.event_type == "change-property"
         assert event.change_type == "replace"
@@ -138,9 +140,7 @@ class TestChangeProperty:
 
         s = MyIncStruct(kind="test", version=1)
         event = ChangeProperty(
-            property_name="test_prop",
-            new_value="new",
-            change_type="replace"
+            property_name="test_prop", new_value="new", change_type="replace"
         )
         event.change(s)
         assert s.test_prop == "new"
@@ -153,9 +153,7 @@ class TestChangeProperty:
 
         s = MyIncStruct(kind="test", version=1)
         event = ChangeProperty(
-            property_name="test_list",
-            new_value="c",
-            change_type="append"
+            property_name="test_list", new_value="c", change_type="append"
         )
         event.change(s)
         assert s.test_list == ["a", "b", "c"]
@@ -170,7 +168,7 @@ class TestChangeProperty:
         event = ChangeProperty(
             property_name="test_list",
             new_value=["c", "d"],
-            change_type="extend"
+            change_type="extend",
         )
         event.change(s)
         assert s.test_list == ["a", "b", "c", "d"]
@@ -185,7 +183,7 @@ class TestChangeProperty:
         event = ChangeProperty(
             property_name="test_dict",
             new_value={"b": "2"},
-            change_type="update"
+            change_type="update",
         )
         event.change(s)
         assert s.test_dict == {"a": "1", "b": "2"}
@@ -198,9 +196,7 @@ class TestChangeProperty:
 
         s = MyIncStruct(kind="test", version=1)
         event = ChangeProperty(
-            property_name="test_set",
-            new_value="c",
-            change_type="add"
+            property_name="test_set", new_value="c", change_type="add"
         )
         event.change(s)
         assert s.test_set == {"a", "b", "c"}
@@ -216,7 +212,7 @@ class TestChangeProperty:
             ChangeProperty(
                 property_name="test_prop",
                 new_value="new",
-                change_type="invalid"  # type: ignore
+                change_type="invalid",  # type: ignore
             )
 
     def test_from_changing(self):
@@ -226,7 +222,9 @@ class TestChangeProperty:
             test_prop: str = "old"
 
         s = MyIncStruct(kind="test", version=1)
-        event = ChangeProperty.from_changing(s, "test_prop", "new", change_type="replace")
+        event = ChangeProperty.from_changing(
+            s, "test_prop", "new", change_type="replace"
+        )
         assert event.property_name == "test_prop"
         assert event.old_value == "old"
         assert event.new_value == "new"

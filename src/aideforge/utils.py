@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, NewType, TypeVar, overload
 from uuid import UUID
 
@@ -55,18 +55,15 @@ T = TypeVar("T")
 
 
 @overload
-def remove_nones(data: dict[Any, Any]) -> dict[Any, Any]:
-    ...
+def remove_nones(data: dict[Any, Any]) -> dict[Any, Any]: ...
 
 
 @overload
-def remove_nones(data: list[Any]) -> list[Any]:
-    ...
+def remove_nones(data: list[Any]) -> list[Any]: ...
 
 
 @overload
-def remove_nones(data: T) -> T:
-    ...
+def remove_nones(data: T) -> T: ...
 
 
 def remove_nones(data: Any) -> Any:
@@ -139,4 +136,4 @@ def id_to_timestamp(id: IdType) -> datetime:
     # Get the most signigicant 48 bits:
     timestamp_ms = id.int >> 80
 
-    return datetime.fromtimestamp(timestamp_ms / 1000.0, tz=timezone.utc)
+    return datetime.fromtimestamp(timestamp_ms / 1000.0, tz=UTC)

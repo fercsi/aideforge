@@ -1,4 +1,3 @@
-import asyncio
 from unittest.mock import MagicMock
 
 import pytest
@@ -43,9 +42,10 @@ class TestLifecycle:
         class MyClass(Lifecycle):
             def prepare(self) -> None:
                 pass
+
             def cleanup(self) -> None:
                 pass
-        
+
         obj = MyClass()
         assert isinstance(obj, Lifecycle)
 
@@ -66,20 +66,22 @@ class TestAgentCallbackHandler:
         debug_called = []
         info_called = []
         warning_called = []
-        
+
         class ConcreteHandler(AgentCallbackHandler):
             def on_debug(self, msg: str) -> None:
                 debug_called.append(msg)
+
             def on_info(self, msg: str) -> None:
                 info_called.append(msg)
+
             def on_warning(self, msg: str) -> None:
                 warning_called.append(msg)
-        
+
         handler = ConcreteHandler()
         handler.on_debug("debug msg")
         handler.on_info("info msg")
         handler.on_warning("warning msg")
-        
+
         assert debug_called == ["debug msg"]
         assert info_called == ["info msg"]
         assert warning_called == ["warning msg"]
@@ -88,14 +90,14 @@ class TestAgentCallbackHandler:
 class TestAbstractAssistant:
     def test_interface_methods(self):
         # Check that required interface attributes/methods exist
-        assert hasattr(AbstractAssistant, 'session')
-        assert hasattr(AbstractAssistant, 'settings')
-        assert hasattr(AbstractAssistant, 'storage')
-        assert hasattr(AbstractAssistant, 'aprepare')
-        assert hasattr(AbstractAssistant, 'acleanup')
-        assert hasattr(AbstractAssistant, 'aprompt_processor')
-        assert hasattr(AbstractAssistant, 'change_session')
-        assert hasattr(AbstractAssistant, 'change_agent')
+        assert hasattr(AbstractAssistant, "session")
+        assert hasattr(AbstractAssistant, "settings")
+        assert hasattr(AbstractAssistant, "storage")
+        assert hasattr(AbstractAssistant, "aprepare")
+        assert hasattr(AbstractAssistant, "acleanup")
+        assert hasattr(AbstractAssistant, "aprompt_processor")
+        assert hasattr(AbstractAssistant, "change_session")
+        assert hasattr(AbstractAssistant, "change_agent")
 
 
 class TestBaseCommand:
@@ -103,9 +105,10 @@ class TestBaseCommand:
         # BaseCommand requires name attribute - if missing, fails during init
         class NoNameCommand(BaseCommand):
             description = "Test"
+
             def execute(self, args):
                 pass
-        
+
         # The error happens during __init__ when accessing self.name
         with pytest.raises(AttributeError):
             NoNameCommand(MagicMock())
@@ -115,10 +118,10 @@ class TestBaseCommand:
         class NoExecuteCommand(BaseCommand):
             name = "test"
             description = "Test"
-        
+
         # The base class has execute as abstract, so this should raise TypeError
         # But the error might be different - let's just verify the class structure
-        assert hasattr(BaseCommand, 'execute')
+        assert hasattr(BaseCommand, "execute")
 
 
 class TestTerminal:
@@ -127,10 +130,10 @@ class TestTerminal:
             Terminal()
 
     def test_interface_methods(self):
-        assert hasattr(Terminal, 'input')
-        assert hasattr(Terminal, 'print')
-        assert hasattr(Terminal, 'set_theme')
-        assert hasattr(Terminal, 'set_history')
+        assert hasattr(Terminal, "input")
+        assert hasattr(Terminal, "print")
+        assert hasattr(Terminal, "set_theme")
+        assert hasattr(Terminal, "set_history")
 
 
 class TestAbstractStorage:
@@ -139,15 +142,15 @@ class TestAbstractStorage:
             AbstractStorage()
 
     def test_interface_methods(self):
-        assert hasattr(AbstractStorage, 'retrieve_resource')
-        assert hasattr(AbstractStorage, 'store_resource')
-        assert hasattr(AbstractStorage, 'retrieve_struct')
-        assert hasattr(AbstractStorage, 'store_struct')
-        assert hasattr(AbstractStorage, 'list_structs')
-        assert hasattr(AbstractStorage, 'store_struct_increment')
-        assert hasattr(AbstractStorage, 'prepare')
-        assert hasattr(AbstractStorage, 'cleanup')
-        assert hasattr(AbstractStorage, 'get_checkpoint_store')
+        assert hasattr(AbstractStorage, "retrieve_resource")
+        assert hasattr(AbstractStorage, "store_resource")
+        assert hasattr(AbstractStorage, "retrieve_struct")
+        assert hasattr(AbstractStorage, "store_struct")
+        assert hasattr(AbstractStorage, "list_structs")
+        assert hasattr(AbstractStorage, "store_struct_increment")
+        assert hasattr(AbstractStorage, "prepare")
+        assert hasattr(AbstractStorage, "cleanup")
+        assert hasattr(AbstractStorage, "get_checkpoint_store")
 
 
 class TestAbstractAgentRuntime:
@@ -156,13 +159,13 @@ class TestAbstractAgentRuntime:
             AbstractAgentRuntime()
 
     def test_interface_methods(self):
-        assert hasattr(AbstractAgentRuntime, 'name')
-        assert hasattr(AbstractAgentRuntime, 'agent_id')
-        assert hasattr(AbstractAgentRuntime, 'state')
-        assert hasattr(AbstractAgentRuntime, 'change_llm')
-        assert hasattr(AbstractAgentRuntime, 'set_tool_policy')
-        assert hasattr(AbstractAgentRuntime, 'prompt_processor')
-        assert hasattr(AbstractAgentRuntime, 'aprompt_processor')
+        assert hasattr(AbstractAgentRuntime, "name")
+        assert hasattr(AbstractAgentRuntime, "agent_id")
+        assert hasattr(AbstractAgentRuntime, "state")
+        assert hasattr(AbstractAgentRuntime, "change_llm")
+        assert hasattr(AbstractAgentRuntime, "set_tool_policy")
+        assert hasattr(AbstractAgentRuntime, "prompt_processor")
+        assert hasattr(AbstractAgentRuntime, "aprompt_processor")
 
 
 class TestAbstractAgentBlueprint:
@@ -171,8 +174,8 @@ class TestAbstractAgentBlueprint:
             AbstractAgentBlueprint()
 
     def test_interface_methods(self):
-        assert hasattr(AbstractAgentBlueprint, 'instantiate')
-        assert hasattr(AbstractAgentBlueprint, 'restore')
+        assert hasattr(AbstractAgentBlueprint, "instantiate")
+        assert hasattr(AbstractAgentBlueprint, "restore")
 
 
 class TestAgentToolProtocol:

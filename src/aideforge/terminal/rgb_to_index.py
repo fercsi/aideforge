@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from functools import lru_cache
-from typing import NamedTuple, Sequence, overload
+from typing import NamedTuple
 
 try:
     import rich

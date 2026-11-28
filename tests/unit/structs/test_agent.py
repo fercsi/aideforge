@@ -27,11 +27,17 @@ class TestContent:
         assert c.type == "CustomType"
 
     def test_both_content_and_path_raises(self):
-        with pytest.raises(ValidationError, match="Exactly one of content or path must be defined"):
+        with pytest.raises(
+            ValidationError,
+            match="Exactly one of content or path must be defined",
+        ):
             Content(content="hello", path="/path")
 
     def test_neither_content_nor_path_raises(self):
-        with pytest.raises(ValidationError, match="Exactly one of content or path must be defined"):
+        with pytest.raises(
+            ValidationError,
+            match="Exactly one of content or path must be defined",
+        ):
             Content()
 
     def test_list_content(self):
@@ -71,7 +77,7 @@ class TestContextInfo:
             last_input_tokens=50,
             last_output_tokens=30,
             last_total_tokens=80,
-            last_reasoning_tokens=10
+            last_reasoning_tokens=10,
         )
         assert ci.current_tokens == 100
         assert ci.last_input_tokens == 50
@@ -86,11 +92,17 @@ class TestAgentConfig:
         assert ac.kind == "agent"
         assert ac.version == 1
         assert ac.name == "default"
-        assert ac.description == "General agent for common question & answer chat"
+        assert (
+            ac.description == "General agent for common question & answer chat"
+        )
         from aideforge.tools import ToolPolicy
+
         assert ac.default_tool_policy == ToolPolicy.ASK
         assert ac.tools == {}
-        assert ac.system_prompt == "You are my AI assistant that has no access to any tools. Please, try to answer all my questions as well as possible without using any."
+        assert (
+            ac.system_prompt
+            == "You are my AI assistant that has no access to any tools. Please, try to answer all my questions as well as possible without using any."
+        )
         assert ac.resources == []
         assert ac.welcome_message == ""
         assert ac.llm is None
@@ -118,15 +130,28 @@ class TestAgentConfig:
         assert AgentConfig.kinds == "agents"
 
     def test_with_tools(self):
-        ac = AgentConfig(tools={"tool1": {"name": "tool1", "type": "test", "policy": "allow"}})
+        ac = AgentConfig(
+            tools={
+                "tool1": {"name": "tool1", "type": "test", "policy": "allow"}
+            }
+        )
         assert "tool1" in ac.tools
         assert ac.tools["tool1"].policy == "allow"
 
     def test_with_mcp_servers(self):
         ac = AgentConfig(
             mcp_servers=[
-                {"mcp_type": "http", "name": "server1", "url": "http://localhost:8000"},
-                {"mcp_type": "stdio", "name": "server2", "command": "python", "args": ["server.py"]}
+                {
+                    "mcp_type": "http",
+                    "name": "server1",
+                    "url": "http://localhost:8000",
+                },
+                {
+                    "mcp_type": "stdio",
+                    "name": "server2",
+                    "command": "python",
+                    "args": ["server.py"],
+                },
             ]
         )
         assert len(ac.mcp_servers) == 2

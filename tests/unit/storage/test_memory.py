@@ -1,19 +1,14 @@
-from unittest.mock import MagicMock
-
 import pytest
-from pydantic import ValidationError
 
 from aideforge.storage.memory import MemoryStorage
 from aideforge.structs.abc import (
     BaseEvent,
     BaseIncrementalStruct,
-    BaseStruct,
     ChangeProperty,
 )
 from aideforge.structs.agent import AgentConfig
 from aideforge.structs.llm import LlmConfig
 from aideforge.structs.theme import Theme
-from aideforge.utils import create_id
 
 
 class TestMemoryStorage:
@@ -29,7 +24,9 @@ class TestMemoryStorage:
 
     def test_retrieve_resource_ignore_failure(self):
         storage = MemoryStorage()
-        result = storage.retrieve_resource("nonexistent.txt", ignore_failure=True)
+        result = storage.retrieve_resource(
+            "nonexistent.txt", ignore_failure=True
+        )
         assert result is None
 
     def test_store_and_retrieve_resource(self):
@@ -58,7 +55,9 @@ class TestMemoryStorage:
 
     def test_retrieve_struct_ignore_failure(self):
         storage = MemoryStorage()
-        result = storage.retrieve_struct(Theme, "nonexistent", ignore_failure=True)
+        result = storage.retrieve_struct(
+            Theme, "nonexistent", ignore_failure=True
+        )
         assert result is None
 
     def test_store_and_retrieve_struct(self):
@@ -94,7 +93,11 @@ class TestMemoryStorage:
     def test_list_structs_different_types(self):
         storage = MemoryStorage()
         storage.store_struct(Theme(name="theme1"))
-        storage.store_struct(AgentConfig(name="agent1", llm=LlmConfig(model="gpt-4", provider="openai")))
+        storage.store_struct(
+            AgentConfig(
+                name="agent1", llm=LlmConfig(model="gpt-4", provider="openai")
+            )
+        )
         themes = storage.list_structs(Theme)
         agents = storage.list_structs(AgentConfig)
         assert themes == ["theme1"]
@@ -109,7 +112,7 @@ class TestMemoryStorage:
 
         storage = MemoryStorage()
         struct = MyIncStruct(kind="test", version=1)
-        
+
         # Try to store increment on non-existent struct - should fail
         event = BaseEvent(event_type="test")
         with pytest.raises(FileNotFoundError):
@@ -124,10 +127,10 @@ class TestMemoryStorage:
         storage = MemoryStorage()
         struct = MyIncStruct(kind="test", version=1)
         storage.store_struct(struct)
-        
+
         event = BaseEvent(event_type="test_event")
         storage.store_struct_increment(struct, event)
-        
+
         retrieved = storage.retrieve_struct(MyIncStruct, "test")
         assert len(retrieved.events) == 1
         assert retrieved.events[0].event_type == "test_event"
@@ -141,10 +144,10 @@ class TestMemoryStorage:
         storage = MemoryStorage()
         struct = MyIncStruct(kind="test", version=1)
         storage.store_struct(struct)
-        
+
         event = ChangeProperty.from_changing(struct, "value", "updated")
         storage.store_struct_increment(struct, event)
-        
+
         retrieved = storage.retrieve_struct(MyIncStruct, "test")
         assert retrieved.value == "updated"
         assert len(retrieved.events) == 1
@@ -152,9 +155,9 @@ class TestMemoryStorage:
     def test_isolation_between_instances(self):
         storage1 = MemoryStorage()
         storage2 = MemoryStorage()
-        
+
         storage1.store_struct(Theme(name="theme1"))
-        
+
         # storage2 should not see storage1's data since _structs is class-level
         # Actually MemoryStorage uses class variables, so they share state
         result = storage2.list_structs(Theme)

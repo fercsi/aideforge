@@ -211,7 +211,7 @@ class MemoryStorage(AbstractStorage):
         structs = MemoryStorage._structs
         if category not in structs:
             return []
-        return list(sorted(structs[category].keys()))
+        return sorted(structs[category].keys())
 
     def get_checkpoint_store(
         self, store_id: str | None = None

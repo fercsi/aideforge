@@ -21,7 +21,7 @@ from aideforge.structs.abc import (
     ChangeProperty,
     StructProxy,
 )
-from aideforge.utils import deep_merge, remove_nones
+from aideforge.utils import deep_merge
 
 try:
     import sqlite3
@@ -39,14 +39,16 @@ __all__ = ["FileSystemStorage"]
 EXTENSIONS = (".json", ".jsonl", ".yaml", ".yml")
 EXCLUSIONS = {}
 
+
 class DatabaseConnection(Protocol):
-    """ Database connection semantif type marker
+    """Database connection semantif type marker
 
     The protocol serves as a semantic type marker, identifying objects
     intended to provide database connection without imposing any
     implementation requirements. Concrete integrations are responsible for
     ensuring compatibility with the agent runtime that consumes them.
     """
+
     ...
 
 
@@ -96,13 +98,17 @@ class FileSystemStorage(AbstractStorage):
         if LANGGRAPH_SUPPORTED:
             dbpath = self._get_path(None, "checkpoint.db")
             FileSystemStorage._conn = sqlite3.connect(dbpath)
-            FileSystemStorage._checkpoint_store = SqliteSaver(FileSystemStorage._conn)
+            FileSystemStorage._checkpoint_store = SqliteSaver(
+                FileSystemStorage._conn
+            )
 
     async def aprepare(self) -> None:
         if LANGGRAPH_SUPPORTED:
             dbpath = self._get_path(None, "checkpoint.db")
             FileSystemStorage._conn = await aiosqlite.connect(dbpath)
-            FileSystemStorage._checkpoint_store = AsyncSqliteSaver(FileSystemStorage._conn)
+            FileSystemStorage._checkpoint_store = AsyncSqliteSaver(
+                FileSystemStorage._conn
+            )
 
     def cleanup(self) -> None:
         if FileSystemStorage._conn:
@@ -225,7 +231,7 @@ class FileSystemStorage(AbstractStorage):
             files = self._search_struct_path_alternatives(
                 f"%/{struct_type.storage_name}"
             )
-        return list(sorted({Path(f).stem for f in files}))
+        return sorted({Path(f).stem for f in files})
 
     def get_checkpoint_store(
         self, store_id: str | None = None
@@ -276,7 +282,7 @@ class FileSystemStorage(AbstractStorage):
         for file in files:
             ext = Path(file).suffix.lower()
             try:
-                with open(file, "r", encoding="utf-8") as f:
+                with open(file, encoding="utf-8") as f:
                     if ext in (".yaml", ".yml"):
                         data = list(yaml.safe_load_all(f))
                         data = data[0] if len(data) == 1 else data

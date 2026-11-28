@@ -1,6 +1,3 @@
-import pytest
-from pydantic import ValidationError
-
 from aideforge.structs.tool import ToolConfig, ToolModeConfig
 from aideforge.tools import ToolPolicy
 
@@ -14,9 +11,7 @@ class TestToolModeConfig:
 
     def test_custom_values(self):
         tmc = ToolModeConfig(
-            type="shell",
-            policy=ToolPolicy.ALLOW,
-            config={"show_errors": True}
+            type="shell", policy=ToolPolicy.ALLOW, config={"show_errors": True}
         )
         assert tmc.type == "shell"
         assert tmc.policy == ToolPolicy.ALLOW
@@ -30,7 +25,7 @@ class TestToolModeConfig:
                     "ls": ToolModeConfig(policy=ToolPolicy.ALLOW),
                     "rm": ToolModeConfig(policy=ToolPolicy.ASK),
                 }
-            }
+            },
         )
         assert tmc.config["commands"]["ls"].policy == ToolPolicy.ALLOW
         assert tmc.config["commands"]["rm"].policy == ToolPolicy.ASK
@@ -46,10 +41,7 @@ class TestToolConfig:
         assert tc.policy == ToolPolicy.INHERIT
 
     def test_with_policy_and_config(self):
-        tc = ToolConfig(
-            policy=ToolPolicy.ALLOW,
-            config={"show_errors": False}
-        )
+        tc = ToolConfig(policy=ToolPolicy.ALLOW, config={"show_errors": False})
         assert tc.policy == ToolPolicy.ALLOW
         assert tc.config == {"show_errors": False}
 
@@ -62,7 +54,7 @@ class TestToolConfig:
         tc = ToolConfig(
             type="shell",
             policy=ToolPolicy.DENY,
-            config={"commands": {"ls": {"policy": "allow"}}}
+            config={"commands": {"ls": {"policy": "allow"}}},
         )
         assert tc.type == "shell"
         assert tc.policy == ToolPolicy.DENY

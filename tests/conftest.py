@@ -51,4 +51,5 @@ def mock_agent_blueprint():
 def mock_llm_config():
     """Mock LLM config for integration tests - avoids real LLM calls."""
     from aideforge.structs.llm import LlmConfig
+
     return LlmConfig(model="test-model", provider="mock", parameters={})

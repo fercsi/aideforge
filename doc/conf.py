@@ -48,7 +48,7 @@ autodoc_type_aliases = {
 # -- Napoleon Configuration --------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/extensions/napoleon.html#configuration
 
-#>napoleon_custom_sections = [["Class Metadata", "attributes"]]
+# napoleon_custom_sections = [["Class Metadata", "attributes"]]
 napoleon_custom_sections = [["Options", "attributes"]]
 
 # -- Autodoc Pydantic Configuration ------------------------------------------

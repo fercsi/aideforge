@@ -8,13 +8,12 @@ import re
 import readline
 import signal
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from functools import partial
-from typing import Any, Callable, cast
+from typing import Any
 
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.outputs import LLMResult
-from pydantic import BaseModel, Field
 
 from aideforge.abc.callback import AgentCallbackHandler
 from aideforge.abc.terminal import Terminal
@@ -26,10 +25,10 @@ from aideforge.structs.settings import (
     ThinkingOption,
     UiSettings,
 )
-from aideforge.structs.theme import Theme  # , ThemeColor, to_term_colors
 from aideforge.terminal.rich import RichTerminal
 
 __all__ = ["Cli", "CliCallbackHandler"]
+
 
 @dataclass
 class _Shared:
@@ -48,12 +47,6 @@ class CliCallbackHandler(AgentCallbackHandler, BaseCallbackHandler):
     shared : _Shared
         Shared state containing theme colors and UI settings.
     """
-#>    OFF = "off"
-#>    TEXT = "text"
-#>    TOOL = "tool"
-#>    ALL = "all"
-#>    DETAILS = "details"
-#>    settings["display.thinking
 
     def __init__(self, shared: _Shared) -> None:
         """Initialize the callback handler with shared state.
@@ -84,28 +77,49 @@ class CliCallbackHandler(AgentCallbackHandler, BaseCallbackHandler):
         if thinking == ThinkingOption.OFF:
             return
         terminal = self._shared.terminal
-        assert terminal is not None, "on_llm_end: terminal has not been initialized."
-        show_text = thinking in (ThinkingOption.TEXT, ThinkingOption.ALL, ThinkingOption.DETAILS)
-        show_tool = thinking in (ThinkingOption.TOOL, ThinkingOption.ALL, ThinkingOption.DETAILS)
+        assert terminal is not None, (
+            "on_llm_end: terminal has not been initialized."
+        )
+        show_text = thinking in (
+            ThinkingOption.TEXT,
+            ThinkingOption.ALL,
+            ThinkingOption.DETAILS,
+        )
+        show_tool = thinking in (
+            ThinkingOption.TOOL,
+            ThinkingOption.ALL,
+            ThinkingOption.DETAILS,
+        )
         show_details = thinking == ThinkingOption.DETAILS
 
-        assert len(response.generations) > 0, "on_llm_end: Response does not have generations."
+        assert len(response.generations) > 0, (
+            "on_llm_end: Response does not have generations."
+        )
         for gen in response.generations[0]:  # currently, no multiple prompts
             # there won't be multiple response variants, but who knows
             terminal.print()
             msg = gen.message
             if show_details:
-                terminal.print(f"{type(msg).__name__} <{msg.id}>", style="llm_id")
+                terminal.print(
+                    f"{type(msg).__name__} <{msg.id}>", style="llm_id"
+                )
             if show_text:
                 akwa = getattr(msg, "additional_kwargs", {})
                 if "reasoning_content" in akwa:
-                    terminal.print(f"Thinking: {akwa['reasoning_content']}", style="llm_thinking")
+                    terminal.print(
+                        f"Thinking: {akwa['reasoning_content']}",
+                        style="llm_thinking",
+                    )
             if show_tool and msg.tool_calls:
                 terminal.print("Tool calls:", style="llm_tool_call")
                 for tc in msg.tool_calls:
-                    args = ", ".join(f"{k}={v!r}" for k, v in tc["args"].items())
+                    args = ", ".join(
+                        f"{k}={v!r}" for k, v in tc["args"].items()
+                    )
                     idtxt = f"[{tc['id']}] " if show_details else ""
-                    terminal.print(f"  {idtxt}{tc['name']}({args})", style="llm_tool_call")
+                    terminal.print(
+                        f"  {idtxt}{tc['name']}({args})", style="llm_tool_call"
+                    )
 
     def on_tool_end(self, output: Any, **kwargs: Any) -> None:
         """Handle the end-of-tool-execution event by printing colorized output.
@@ -123,7 +137,9 @@ class CliCallbackHandler(AgentCallbackHandler, BaseCallbackHandler):
         if thinking != ThinkingOption.DETAILS:
             return
         terminal = self._shared.terminal
-        assert terminal is not None, "on_tool_end: terminal has not been initialized."
+        assert terminal is not None, (
+            "on_tool_end: terminal has not been initialized."
+        )
         terminal.print()
         terminal.print(
             f"{type(output).__name__} <{output.tool_call_id}>",
@@ -138,7 +154,7 @@ class CliCallbackHandler(AgentCallbackHandler, BaseCallbackHandler):
             content = json.dumps(content)
         maxlen = terminal.width * 3 - 1
         if len(content) > maxlen:
-            content = content[:maxlen-3] + "..."
+            content = content[: maxlen - 3] + "..."
         lines = content.split("\n", 3)
         if len(lines) > 3:
             content = "\n".join(lines[:3]) + "\n..."
@@ -157,7 +173,9 @@ class CliCallbackHandler(AgentCallbackHandler, BaseCallbackHandler):
         # Traceback settings?
         # kwargs?
         terminal = self._shared.terminal
-        assert terminal is not None, "on_llm_error: terminal has not been initialized."
+        assert terminal is not None, (
+            "on_llm_error: terminal has not been initialized."
+        )
         terminal.print(f"LLM ERROR: {exception}", style="warning")
 
     # AgentCallbackHandler callbacks
@@ -166,7 +184,9 @@ class CliCallbackHandler(AgentCallbackHandler, BaseCallbackHandler):
         if not self._shared.settings["display.show_warnings"]:
             return
         terminal = self._shared.terminal
-        assert terminal is not None, "on_warning: terminal has not been initialized."
+        assert terminal is not None, (
+            "on_warning: terminal has not been initialized."
+        )
         terminal.print(f"WARNING: {content}", style="warning")
 
 
@@ -194,12 +214,12 @@ class Cli:
         self,
         *,
         assistant: Assistant,
-        default_settings: UiSettings|dict[str,Any]|None=None,
+        default_settings: UiSettings | dict[str, Any] | None = None,
         callback_handler: type[BaseCallbackHandler] = CliCallbackHandler,
-        terminal: Terminal | None = None
+        terminal: Terminal | None = None,
     ) -> None:
         default_settings = default_settings or UiSettings()
-        self._shared=_Shared()
+        self._shared = _Shared()
         self._assistant = assistant
         self._storage = assistant.storage
         # TODO warning callback
@@ -208,7 +228,12 @@ class Cli:
         self._assistant.settings.register(default_settings, ignore_failure=True)
         self._terminal = terminal or RichTerminal()
 
-    def process_arguments(self, args: list[str] | None = None, *, custom_parser:Callable[[argparse.ArgumentParser], None]|None=None) -> None:
+    def process_arguments(
+        self,
+        args: list[str] | None = None,
+        *,
+        custom_parser: Callable[[argparse.ArgumentParser], None] | None = None,
+    ) -> None:
         """Parse command-line arguments for the CLI.
 
         Call this function if you would like to use default argument parsing.
@@ -226,8 +251,10 @@ class Cli:
             description=self._assistant.description
         )
 
-        parser.add_argument('-s', '--session', help="Continue with the given session.")
-        parser.add_argument('-v', '--verbose', action='store_true')
+        parser.add_argument(
+            "-s", "--session", help="Continue with the given session."
+        )
+        parser.add_argument("-v", "--verbose", action="store_true")
 
         if custom_parser is not None:
             custom_parser(parser)
@@ -244,7 +271,9 @@ class Cli:
         NotImplementedError
             This method is not yet implemented.
         """
-        raise NotImplementedError("Synchron CLI run has not been implemented, yet")
+        raise NotImplementedError(
+            "Synchron CLI run has not been implemented, yet"
+        )
 
     async def arun(self) -> None:
         """Run the interactive CLI loop.
@@ -266,15 +295,18 @@ class Cli:
         settings = assistant.settings
 
         ui_settings = assistant.settings.ui
-        assert isinstance(ui_settings, UiSettings), f"Expected UiSettings, got {type(ui_settings).__name__}"
+        assert isinstance(ui_settings, UiSettings), (
+            f"Expected UiSettings, got {type(ui_settings).__name__}"
+        )
         assistant_settings = assistant.settings.assistant
-        assert isinstance(assistant_settings, AssistantSettings), f"Expected AssistantSettings, got {type(assistant_settings).__name__}"
+        assert isinstance(assistant_settings, AssistantSettings), (
+            f"Expected AssistantSettings, got {type(assistant_settings).__name__}"
+        )
 
         terminal = self._terminal
 
         theme = settings.get_theme()
         terminal.set_theme(theme)
-#>        hist_size = assistant_settings.history.size
         prompt_string = ui_settings.display.prompt_string
 
         self._shared.settings = settings
@@ -291,7 +323,9 @@ class Cli:
             while True:
                 ps_text = assistant.render_template(prompt_string)
                 try:
-                    query = await terminal.ainput(ps_text, style="prompt_string")
+                    query = await terminal.ainput(
+                        ps_text, style="prompt_string"
+                    )
                     query = query.strip()
                 # except (EOFError, KeyboardInterrupt):
                 except EOFError:
@@ -300,7 +334,9 @@ class Cli:
                 if not query:
                     continue
 
-                processor = assistant.aprompt_processor(query, callbacks=self._callbacks)
+                processor = assistant.aprompt_processor(
+                    query, callbacks=self._callbacks
+                )
                 response = await anext(processor)
                 while isinstance(response, ActionRequest):
                     decision = await self._aaction_input(response)
@@ -309,12 +345,16 @@ class Cli:
 
                 if response.status == "response":
                     terminal.print(
-                        response.content, smart_end="\n", style="response",
+                        response.content,
+                        smart_end="\n",
+                        style="response",
                     )
                 elif response.status == "ok":
                     pass
                 elif response.status == "output":
-                    terminal.print(response.content, smart_end="\n", style="output")
+                    terminal.print(
+                        response.content, smart_end="\n", style="output"
+                    )
                 elif response.status == "error":
                     terminal.print(response.error_message, style="output_error")
                 elif response.status == "exit":
@@ -343,7 +383,9 @@ class Cli:
         colors = self._shared.colors
         display = self._shared.ui_settings.display
         extension = PsActionResolver(request)
-        ps_text = self._assistant.render_template(display.tool_prompt_string, extension)
+        ps_text = self._assistant.render_template(
+            display.tool_prompt_string, extension
+        )
         ps_err = None
         _color_print(colors.tool_prompt_string, ps_text, end="")
         while True:
@@ -357,7 +399,9 @@ class Cli:
             if decision is not None:
                 return decision
             if ps_err is None:
-                ps_err = self._assistant.eval_prompt_string(display.tool_prompt_error_string, extender)
+                ps_err = self._assistant.eval_prompt_string(
+                    display.tool_prompt_error_string, extender
+                )
             _color_print(colors.tool_prompt_string, ps_err, end="")
 
     async def _aaction_input(self, request: ActionRequest) -> ApprovalDecision:
@@ -376,7 +420,9 @@ class Cli:
         colors = self._shared.colors
         display = self._shared.ui_settings.display
         extension = PsActionResolver(request)
-        ps_text = self._assistant.render_template(display.tool_prompt_string, extension)
+        ps_text = self._assistant.render_template(
+            display.tool_prompt_string, extension
+        )
         ps_err = None
         _color_print(colors.tool_prompt_string, ps_text, end="")
         while True:
@@ -390,8 +436,11 @@ class Cli:
             if decision is not None:
                 return decision
             if ps_err is None:
-                ps_err = self._assistant.eval_prompt_string(display.tool_prompt_error_string, extender)
+                ps_err = self._assistant.eval_prompt_string(
+                    display.tool_prompt_error_string, extender
+                )
             _color_print(colors.tool_prompt_string, ps_err, end="")
+
 
 class PsActionResolver(TemplateResolver):
     """Template resolver for action approval prompts.
@@ -408,7 +457,7 @@ class PsActionResolver(TemplateResolver):
     def __init__(self, request: ActionRequest) -> None:
         self._request = request
 
-    def resolve(self, var: str, fmt: str = "") -> str|None:
+    def resolve(self, var: str, fmt: str = "") -> str | None:
         """Resolve a template variable for the action prompt.
 
         Parameters
@@ -447,13 +496,16 @@ class PsActionResolver(TemplateResolver):
                 return None
             if fmts[0] == "pretty":
                 sep = "\n" + " " * indent
-                argstxt = sep.join(f"{k} = {v!r}" for k, v in request.args.items())
+                argstxt = sep.join(
+                    f"{k} = {v!r}" for k, v in request.args.items()
+                )
                 return argstxt
             if fmts[0] == "json":
                 # TODO: ending "}" is on col 0
                 argstxt = json.dumps(request.args, indent=indent)
                 return argstxt
         return None
+
 
 def _eval_answer(answer: str) -> ApprovalDecision | None:
     """Evaluate the user's answer to an action approval prompt.
@@ -476,7 +528,7 @@ def _eval_answer(answer: str) -> ApprovalDecision | None:
         return ApprovalDecision.REJECT
     if answer in ("a", "always"):
         return ApprovalDecision.ALWAYS
-    answer = re.sub(r'[\W\d_]+', '', answer)
+    answer = re.sub(r"[\W\d_]+", "", answer)
     if answer in ("aat", "alwaysall", "alwaysalltools"):
         return ApprovalDecision.ALWAYS_ALL_TOOLS
     if answer in ("yfr", "yesforrun", "approveforrun"):

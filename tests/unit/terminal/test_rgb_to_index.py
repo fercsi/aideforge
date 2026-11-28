@@ -218,7 +218,9 @@ class TestXtermColorTables:
         assert len(_XTERM_COLORS_LUV) == 256
 
     def test_luv_matches_rgb(self):
-        for i, (rgb, luv) in enumerate(zip(_XTERM_COLORS_RGB, _XTERM_COLORS_LUV)):
+        for i, (rgb, luv) in enumerate(
+            zip(_XTERM_COLORS_RGB, _XTERM_COLORS_LUV)
+        ):
             computed = _rgb_to_luv(rgb)
             assert abs(computed.L - luv.L) < 0.01
             assert abs(computed.u - luv.u) < 0.01

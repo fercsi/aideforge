@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from aideforge.abc.agent_runtime import AbstractAgentRuntime
-    from aideforge.abc.callback import AgentCallbackHandler
     from aideforge.abc.storage import AbstractStorage
     from aideforge.structs.agent import AgentConfig
     from aideforge.structs.llm import LlmConfig

@@ -1,4 +1,3 @@
-import os
 import tempfile
 from pathlib import Path
 
@@ -8,19 +7,19 @@ from aideforge.storage.filesystem import FileSystemStorage
 from aideforge.structs.abc import (
     BaseEvent,
     BaseIncrementalStruct,
-    BaseStruct,
     ChangeProperty,
 )
 from aideforge.structs.agent import AgentConfig
 from aideforge.structs.llm import LlmConfig
 from aideforge.structs.theme import Theme
-from aideforge.utils import create_id
 
 
 class TestFileSystemStorage:
     def setup_method(self):
         self.temp_dir = tempfile.TemporaryDirectory()
-        self.storage = FileSystemStorage(struct_paths=[self.temp_dir.name], struct_format="json")
+        self.storage = FileSystemStorage(
+            struct_paths=[self.temp_dir.name], struct_format="json"
+        )
 
     def teardown_method(self):
         self.temp_dir.cleanup()
@@ -31,7 +30,9 @@ class TestFileSystemStorage:
 
     def test_creation_with_multiple_paths(self):
         with tempfile.TemporaryDirectory() as dir2:
-            storage = FileSystemStorage(struct_paths=[self.temp_dir.name, dir2], struct_format="yaml")
+            storage = FileSystemStorage(
+                struct_paths=[self.temp_dir.name, dir2], struct_format="yaml"
+            )
             assert len(storage.struct_paths) == 2
 
     def test_retrieve_resource_not_found(self):
@@ -39,7 +40,9 @@ class TestFileSystemStorage:
             self.storage.retrieve_resource("nonexistent.txt")
 
     def test_retrieve_resource_ignore_failure(self):
-        result = self.storage.retrieve_resource("nonexistent.json", ignore_failure=True)
+        result = self.storage.retrieve_resource(
+            "nonexistent.json", ignore_failure=True
+        )
         assert result is None
 
     def test_store_and_retrieve_resource(self):
@@ -63,7 +66,9 @@ class TestFileSystemStorage:
             self.storage.retrieve_struct(Theme, "nonexistent")
 
     def test_retrieve_struct_ignore_failure(self):
-        result = self.storage.retrieve_struct(Theme, "nonexistent", ignore_failure=True)
+        result = self.storage.retrieve_struct(
+            Theme, "nonexistent", ignore_failure=True
+        )
         assert result is None
 
     def test_store_and_retrieve_struct(self):
@@ -102,7 +107,9 @@ class TestFileSystemStorage:
 
     def test_yaml_format(self):
         with tempfile.TemporaryDirectory() as dir2:
-            storage = FileSystemStorage(struct_paths=[dir2], struct_format="yaml")
+            storage = FileSystemStorage(
+                struct_paths=[dir2], struct_format="yaml"
+            )
             theme = Theme(name="yaml_theme")
             storage.store_struct(theme)
             retrieved = storage.retrieve_struct(Theme, "yaml_theme")
@@ -110,7 +117,9 @@ class TestFileSystemStorage:
 
     def test_yml_format(self):
         with tempfile.TemporaryDirectory() as dir2:
-            storage = FileSystemStorage(struct_paths=[dir2], struct_format="yml")
+            storage = FileSystemStorage(
+                struct_paths=[dir2], struct_format="yml"
+            )
             theme = Theme(name="yml_theme")
             storage.store_struct(theme)
             retrieved = storage.retrieve_struct(Theme, "yml_theme")
@@ -118,26 +127,35 @@ class TestFileSystemStorage:
 
     def test_invalid_format_raises(self):
         with tempfile.TemporaryDirectory() as dir2:
-            storage = FileSystemStorage(struct_paths=[dir2], struct_format="xml")
+            storage = FileSystemStorage(
+                struct_paths=[dir2], struct_format="xml"
+            )
             theme = Theme(name="test")
             with pytest.raises(ValueError, match="Unsupported format"):
                 storage.store_struct(theme)
 
     def test_multiple_paths_merge(self):
-        with tempfile.TemporaryDirectory() as dir1, tempfile.TemporaryDirectory() as dir2:
+        with (
+            tempfile.TemporaryDirectory() as dir1,
+            tempfile.TemporaryDirectory() as dir2,
+        ):
             # Create theme in dir1 with welcome_message
             theme1_path = Path(dir1) / "themes" / "merge_theme.json"
             theme1_path.parent.mkdir(parents=True)
-            theme1_path.write_text('{"kind": "theme", "version": 1, "name": "merge_theme", "text_styles": {"welcome_message": {"color": "red"}}}')
-            
+            theme1_path.write_text(
+                '{"kind": "theme", "version": 1, "name": "merge_theme", "text_styles": {"welcome_message": {"color": "red"}}}'
+            )
+
             # Create theme in dir2 with response style (should be merged)
             theme2_path = Path(dir2) / "themes" / "merge_theme.json"
             theme2_path.parent.mkdir(parents=True)
-            theme2_path.write_text('{"kind": "theme", "version": 1, "name": "merge_theme", "text_styles": {"response": {"color": "blue"}}}')
-            
+            theme2_path.write_text(
+                '{"kind": "theme", "version": 1, "name": "merge_theme", "text_styles": {"response": {"color": "blue"}}}'
+            )
+
             storage = FileSystemStorage(struct_paths=[dir1, dir2])
             retrieved = storage.retrieve_struct(Theme, "merge_theme")
-            
+
             # First path (dir1) has precedence
             assert retrieved.text_styles.welcome_message.color == "red"
             # dir2's response should be merged in
@@ -161,7 +179,7 @@ class TestFileSystemStorage:
 
         struct = MyIncStruct(kind="test", version=1)
         event = BaseEvent(event_type="test_event")
-        
+
         # Should fail if struct doesn't exist
         with pytest.raises(FileNotFoundError):
             self.storage.store_struct_increment(struct, event)
@@ -174,10 +192,10 @@ class TestFileSystemStorage:
 
         struct = MyIncStruct(kind="test", version=1)
         self.storage.store_struct(struct)
-        
+
         event = BaseEvent(event_type="test_event")
         self.storage.store_struct_increment(struct, event)
-        
+
         retrieved = self.storage.retrieve_struct(MyIncStruct, "test")
         assert len(retrieved.events) == 1
         assert retrieved.events[0].event_type == "test_event"
@@ -190,16 +208,17 @@ class TestFileSystemStorage:
 
         struct = MyIncStruct(kind="test", version=1)
         self.storage.store_struct(struct)
-        
+
         event = ChangeProperty.from_changing(struct, "value", "updated")
         self.storage.store_struct_increment(struct, event)
-        
+
         retrieved = self.storage.retrieve_struct(MyIncStruct, "test")
         assert retrieved.value == "updated"
         assert len(retrieved.events) == 1
 
     def test_prepare_cleanup(self):
         from aideforge.storage.filesystem import LANGGRAPH_SUPPORTED
+
         if not LANGGRAPH_SUPPORTED:
             pytest.skip("langgraph not supported")
         self.storage.prepare()
@@ -209,6 +228,7 @@ class TestFileSystemStorage:
 
     def test_get_checkpoint_store(self):
         from aideforge.storage.filesystem import LANGGRAPH_SUPPORTED
+
         if not LANGGRAPH_SUPPORTED:
             pytest.skip("langgraph not supported")
         checkpoint_store = self.storage.get_checkpoint_store()
@@ -218,7 +238,9 @@ class TestFileSystemStorage:
 class TestFileSystemStorageIncrementalJsonl:
     def setup_method(self):
         self.temp_dir = tempfile.TemporaryDirectory()
-        self.storage = FileSystemStorage(struct_paths=[self.temp_dir.name], struct_format="json")
+        self.storage = FileSystemStorage(
+            struct_paths=[self.temp_dir.name], struct_format="json"
+        )
 
     def teardown_method(self):
         self.temp_dir.cleanup()
@@ -231,14 +253,14 @@ class TestFileSystemStorageIncrementalJsonl:
 
         struct = MyIncStruct(kind="test", version=1)
         self.storage.store_struct(struct)
-        
+
         event = BaseEvent(event_type="test_event")
         self.storage.store_struct_increment(struct, event)
-        
+
         # Check that .jsonl file was created
         files = list(Path(self.temp_dir.name).rglob("*.jsonl"))
         assert len(files) == 1
-        
+
         # Check content - JSONL has no spaces after colons
         content = files[0].read_text()
         assert 'event_type":"test_event"' in content
@@ -247,7 +269,9 @@ class TestFileSystemStorageIncrementalJsonl:
 class TestFileSystemStorageYamlIncremental:
     def setup_method(self):
         self.temp_dir = tempfile.TemporaryDirectory()
-        self.storage = FileSystemStorage(struct_paths=[self.temp_dir.name], struct_format="yaml")
+        self.storage = FileSystemStorage(
+            struct_paths=[self.temp_dir.name], struct_format="yaml"
+        )
 
     def teardown_method(self):
         self.temp_dir.cleanup()
@@ -260,13 +284,13 @@ class TestFileSystemStorageYamlIncremental:
 
         struct = MyIncStruct(kind="test", version=1)
         self.storage.store_struct(struct)
-        
+
         event = BaseEvent(event_type="test_event")
         self.storage.store_struct_increment(struct, event)
-        
+
         files = list(Path(self.temp_dir.name).rglob("*.yaml"))
         assert len(files) == 1
-        
+
         content = files[0].read_text()
         assert "---" in content
 

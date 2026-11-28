@@ -9,7 +9,7 @@ from aideforge.abc.command import (
     CommandArgumentError,
     CommandArgumentParser,
 )
-from aideforge.results import CommandResult, Success
+from aideforge.results import Success
 
 
 class TestCommandArgumentParser:
@@ -18,7 +18,7 @@ class TestCommandArgumentParser:
         assert parser.prog == "test"
         assert parser.description == "Test parser"
         # With add_help=False, there's no -h/--help action
-        help_actions = [a for a in parser._actions if a.dest == 'help']
+        help_actions = [a for a in parser._actions if a.dest == "help"]
         assert len(help_actions) == 0
 
     def test_add_subparsers_defaults(self):
@@ -55,10 +55,10 @@ class TestBaseCommand:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def execute(self, args):
                 return Success()
-        
+
         cmd = TestCommand(self.mock_assistant)
         assert cmd.name == "test"
         assert cmd.description == "Test command"
@@ -70,10 +70,10 @@ class TestBaseCommand:
             name = "test"
             aliases = ["t", "test_alias"]
             description = "Test command"
-            
+
             def execute(self, args):
                 return Success()
-        
+
         cmd = TestCommand(self.mock_assistant)
         assert cmd.aliases == ["t", "test_alias"]
 
@@ -82,27 +82,27 @@ class TestBaseCommand:
             name = "test"
             description = "Test command"
             category = "custom"
-            
+
             def execute(self, args):
                 return Success()
-        
+
         cmd = TestCommand(self.mock_assistant)
         assert cmd.category == "custom"
 
     def test_setup_called_during_init(self):
         setup_called = []
-        
+
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def setup(self, parser, subparsers, **kwargs):
                 setup_called.append(True)
                 parser.add_argument("--custom", type=str)
-            
+
             def execute(self, args):
                 return Success()
-        
+
         cmd = TestCommand(self.mock_assistant)
         assert len(setup_called) == 1
 
@@ -110,13 +110,13 @@ class TestBaseCommand:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def setup(self, parser, subparsers, **kwargs):
                 parser.add_argument("--value", type=str)
-            
+
             def execute(self, args):
                 return Success()
-        
+
         cmd = TestCommand(self.mock_assistant)
         args, error = cmd.parse_args(["--value", "hello"])
         assert error is None
@@ -126,13 +126,13 @@ class TestBaseCommand:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def setup(self, parser, subparsers, **kwargs):
                 parser.add_argument("--required", required=True)
-            
+
             def execute(self, args):
                 return Success()
-        
+
         cmd = TestCommand(self.mock_assistant)
         args, error = cmd.parse_args([])
         assert args is None
@@ -142,10 +142,10 @@ class TestBaseCommand:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def execute(self, args):
                 return Success()
-        
+
         cmd = TestCommand(self.mock_assistant)
         result = cmd.execute(Namespace())
         assert isinstance(result, Success)
@@ -154,19 +154,21 @@ class TestBaseCommand:
         class TestCommand(BaseCommand):
             name = "test"
             description = "Test command"
-            
+
             def setup(self, parser, subparsers, **kwargs):
                 subparsers_action = parser.add_subparsers(required=False)
-                subparser = subparsers_action.add_parser("sub1", description="Sub 1")
+                subparser = subparsers_action.add_parser(
+                    "sub1", description="Sub 1"
+                )
                 subparser.set_defaults(func=self.sub1)
                 subparsers["sub1"] = subparser
-            
+
             def sub1(self, args):
                 return Success()
-            
+
             def execute(self, args):
                 return Success()
-        
+
         cmd = TestCommand(self.mock_assistant)
         assert "sub1" in cmd.subparsers
 

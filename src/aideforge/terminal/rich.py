@@ -1,6 +1,5 @@
 import readline
-import sys
-from typing import Any, Literal, TypeVar
+from typing import Literal
 
 from rich import errors, markup
 from rich.color import Color as RichColor
@@ -114,7 +113,9 @@ class RichTerminal(RichConsole, Terminal):
                 try:
                     self.get_style(name)
                 except errors.MissingStyle:
-                    raise errors.MissingStyle(f"Failed to get style '{name}'") from None
+                    raise errors.MissingStyle(
+                        f"Failed to get style '{name}'"
+                    ) from None
             style_start = "".join(f"[{n}]" for n in style_names)
             style_end = "[/]" * len(style_names)
             prompt = style_start + prompt + style_end
@@ -150,7 +151,9 @@ class RichTerminal(RichConsole, Terminal):
                 try:
                     styles.append(self.get_style(name))
                 except errors.MissingStyle:
-                    raise errors.MissingStyle(f"Failed to get style '{name}'") from None
+                    raise errors.MissingStyle(
+                        f"Failed to get style '{name}'"
+                    ) from None
             style = styles[0]
             for s in styles[1:]:
                 style = style + s

@@ -1,9 +1,6 @@
-from unittest.mock import MagicMock, patch
-
 import pytest
 from langchain.tools import BaseTool
 
-from aideforge.abc.tool import AgentToolProtocol
 from aideforge.tools import (
     AideForgeStructuredTool,
     BaseAideForgeTool,
@@ -21,7 +18,7 @@ class TestPreconfiguredTool:
     def test_creation(self):
         class MockTool:
             pass
-        
+
         tool = PreconfiguredTool(tool=MockTool)
         assert tool.tool == MockTool
         assert tool.config is None
@@ -29,7 +26,7 @@ class TestPreconfiguredTool:
     def test_creation_with_config(self):
         class MockTool:
             pass
-        
+
         config = {"setting": "value"}
         tool = PreconfiguredTool(tool=MockTool, config=config)
         assert tool.tool == MockTool
@@ -57,10 +54,10 @@ class TestBaseAideForgeTool:
         class TestTool(BaseAideForgeTool):
             name: str = "test_tool"
             description: str = "Test tool"
-            
+
             def _run(self, *args, **kwargs):
                 return "test result"
-        
+
         tool = TestTool()
         assert tool.name == "test_tool"
         assert tool.description == "Test tool"
@@ -69,10 +66,10 @@ class TestBaseAideForgeTool:
         class TestTool(BaseAideForgeTool):
             name: str = "test_tool"
             description: str = "Test tool with {name}"
-            
+
             def _run(self, *args, **kwargs):
                 return "test result"
-        
+
         tool = TestTool()
         tool.update_description()
         assert tool.description == "Test tool with test_tool"
@@ -81,18 +78,18 @@ class TestBaseAideForgeTool:
 class TestAideForgeStructuredTool:
     def test_creation(self):
         from pydantic import BaseModel
-        
+
         class TestInput(BaseModel):
             query: str
-        
+
         class TestTool(AideForgeStructuredTool):
             name: str = "structured_tool"
             description: str = "Structured tool"
             args_schema: type = TestInput
-            
+
             def _run(self, query: str, **kwargs):
                 return f"structured result for {query}"
-        
+
         tool = TestTool()
         assert tool.name == "structured_tool"
         assert tool.description == "Structured tool"
@@ -104,13 +101,13 @@ class TestBaseAsyncTool:
         class TestTool(BaseAsyncTool):
             name: str = "async_tool"
             description: str = "Async tool"
-            
+
             async def _arun(self, *args, **kwargs):
                 return "async result"
-            
+
             def _run(self, *args, **kwargs):
                 return "sync result"
-        
+
         tool = TestTool()
         assert tool.name == "async_tool"
         assert tool.description == "Async tool"
@@ -120,13 +117,13 @@ class TestBaseAsyncTool:
         class TestTool(BaseAsyncTool):
             name: str = "async_tool"
             description: str = "Async tool"
-            
+
             async def _arun(self, *args, **kwargs):
                 return "async result"
-            
+
             def _run(self, *args, **kwargs):
                 return "sync result"
-        
+
         tool = TestTool()
         result = await tool._arun()
         assert result == "async result"

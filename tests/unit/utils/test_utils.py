@@ -1,10 +1,7 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
-import pytest
-
 from aideforge.utils import (
-    IdType,
     create_id,
     deep_merge,
     id_to_timestamp,
@@ -139,21 +136,14 @@ class TestRemoveNones:
         data = {
             "keep": "value",
             "remove": None,
-            "nested": {
-                "keep": 1,
-                "remove": None,
-                "list": [1, None, 3]
-            },
-            "list": [{"a": None}, {"b": 2}]
+            "nested": {"keep": 1, "remove": None, "list": [1, None, 3]},
+            "list": [{"a": None}, {"b": 2}],
         }
         result = remove_nones(data)
         expected = {
             "keep": "value",
-            "nested": {
-                "keep": 1,
-                "list": [1, 3]
-            },
-            "list": [{}, {"b": 2}]
+            "nested": {"keep": 1, "list": [1, 3]},
+            "list": [{}, {"b": 2}],
         }
         assert result == expected
 
@@ -185,11 +175,11 @@ class TestIdToTimestamp:
         id_val = create_id()
         ts = id_to_timestamp(id_val)
         assert isinstance(ts, datetime)
-        assert ts.tzinfo == timezone.utc
+        assert ts.tzinfo == UTC
 
     def test_timestamp_is_recent(self):
         id_val = create_id()
         ts = id_to_timestamp(id_val)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         diff = abs((now - ts).total_seconds())
         assert diff < 10
