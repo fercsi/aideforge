@@ -8,7 +8,7 @@ on: {}
 
 jobs:
   lint:
-    name: Lint (black)
+    name: Lint (ruff)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,10 +16,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install black
-        run: pip install black
-      - name: Run black check
-        run: black --check .
+      - name: Install ruff
+        run: pip install ruff
+      - name: Run ruff check
+        run: ruff check .
+      - name: Run ruff format check
+        run: ruff format --check .
 
   typecheck:
     name: Type Check (mypy)
