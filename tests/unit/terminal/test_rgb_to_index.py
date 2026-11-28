@@ -1,10 +1,18 @@
 import pytest
+
 from aideforge.terminal.rgb_to_index import (
-    RgbColor, XyzColor, LuvColor,
-    web_to_xterm_index, rgb_to_xterm_index,
-    _hex_to_rgb, _rgb_to_xyz, _xyz_to_luv, _rgb_to_luv,
+    _XTERM_COLORS_LUV,
+    _XTERM_COLORS_RGB,
+    LuvColor,
+    RgbColor,
+    XyzColor,
     _generate_indices,
-    _XTERM_COLORS_RGB, _XTERM_COLORS_LUV
+    _hex_to_rgb,
+    _rgb_to_luv,
+    _rgb_to_xyz,
+    _xyz_to_luv,
+    rgb_to_xterm_index,
+    web_to_xterm_index,
 )
 
 

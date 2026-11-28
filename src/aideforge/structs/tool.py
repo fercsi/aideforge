@@ -3,6 +3,7 @@ from typing import Any, ClassVar, Literal
 from pydantic import BaseModel, Field
 
 from aideforge.tools import ToolPolicy
+
 from .abc import BaseStruct
 
 __all__ = ["ToolModeConfig", "ToolConfig"]

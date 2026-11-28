@@ -1,17 +1,18 @@
-import pytest
 import asyncio
-from unittest.mock import MagicMock, AsyncMock, patch, PropertyMock
+from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
+
+import pytest
 from pydantic import ValidationError
 
+from aideforge.abc.storage import AbstractStorage
 from aideforge.assistant import Assistant
+from aideforge.storage import MemoryStorage
 from aideforge.structs.agent import AgentConfig
 from aideforge.structs.llm import LlmConfig
 from aideforge.structs.session import SessionState
 from aideforge.structs.settings import AssistantSettings, UiSettings
-from aideforge.storage import MemoryStorage
 from aideforge.tools import ToolPolicy
 from aideforge.utils import create_id
-from aideforge.abc.storage import AbstractStorage
 
 
 class TestAssistantIntegration:
@@ -214,7 +215,7 @@ class TestAssistantPromptProcessing:
         async def mock_generator():
             from aideforge.agent.types import ActionRequest
             from aideforge.results import LlmResponse
-            
+
             # First yield an action request
             yield ActionRequest(name="test_tool", args={"arg": "val"}, description="Test")
             # Then yield response after approval
@@ -283,7 +284,7 @@ class TestAssistantCommandProcessing:
 
     def test_process_command_help(self, storage, assistant_settings, agent_config):
         from aideforge.abc.command import BaseCommand
-        from aideforge.results import CommandResult, CommandOutput
+        from aideforge.results import CommandOutput, CommandResult
         
         class TestCommand(BaseCommand):
             name = "testcmd"

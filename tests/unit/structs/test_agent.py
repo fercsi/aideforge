@@ -1,7 +1,12 @@
 import pytest
 from pydantic import ValidationError
 
-from aideforge.structs.agent import Content, ContextConfig, ContextInfo, AgentConfig
+from aideforge.structs.agent import (
+    AgentConfig,
+    Content,
+    ContextConfig,
+    ContextInfo,
+)
 
 
 class TestContent:

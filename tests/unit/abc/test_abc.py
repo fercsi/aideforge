@@ -1,15 +1,16 @@
-import pytest
 import asyncio
 from unittest.mock import MagicMock
 
-from aideforge.abc.lifecycle import Lifecycle
-from aideforge.abc.callback import AgentCallbackHandler
-from aideforge.abc.assistant import AbstractAssistant
-from aideforge.abc.command import BaseCommand
-from aideforge.abc.terminal import Terminal
-from aideforge.abc.storage import AbstractStorage
-from aideforge.abc.agent_runtime import AbstractAgentRuntime
+import pytest
+
 from aideforge.abc.agent_blueprint import AbstractAgentBlueprint
+from aideforge.abc.agent_runtime import AbstractAgentRuntime
+from aideforge.abc.assistant import AbstractAssistant
+from aideforge.abc.callback import AgentCallbackHandler
+from aideforge.abc.command import BaseCommand
+from aideforge.abc.lifecycle import Lifecycle
+from aideforge.abc.storage import AbstractStorage
+from aideforge.abc.terminal import Terminal
 from aideforge.abc.tool import AgentToolProtocol
 
 

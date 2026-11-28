@@ -1,18 +1,23 @@
-import pytest
 import asyncio
-from unittest.mock import MagicMock, AsyncMock, patch, PropertyMock
+from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
+
+import pytest
+from langchain.messages import SystemMessage
 from pydantic import ValidationError
 
-from aideforge.agent.runtime import AgentRuntime, _get_model_instance, _models_in_use
-from aideforge.agent.types import AgentSetup, ActionRequest, ApprovalDecision
 from aideforge.abc.agent_runtime import AbstractAgentRuntime
+from aideforge.agent.runtime import (
+    AgentRuntime,
+    _get_model_instance,
+    _models_in_use,
+)
+from aideforge.agent.types import ActionRequest, AgentSetup, ApprovalDecision
+from aideforge.storage import MemoryStorage
 from aideforge.structs.agent import AgentConfig, ContextConfig
 from aideforge.structs.llm import LlmConfig
 from aideforge.structs.session import AgentState
 from aideforge.tools import ToolPolicy
 from aideforge.utils import create_id
-from aideforge.storage import MemoryStorage
-from langchain.messages import SystemMessage
 
 
 class TestAgentRuntime:

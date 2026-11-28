@@ -1,12 +1,13 @@
-import pytest
 from unittest.mock import MagicMock
-from pydantic import ValidationError
 
-from aideforge.agent.types import ActionRequest, ApprovalDecision, AgentSetup
-from aideforge.structs.llm import LlmConfig
-from aideforge.utils import create_id, IdType
+import pytest
 from langchain.messages import SystemMessage
 from langchain.tools import BaseTool
+from pydantic import ValidationError
+
+from aideforge.agent.types import ActionRequest, AgentSetup, ApprovalDecision
+from aideforge.structs.llm import LlmConfig
+from aideforge.utils import IdType, create_id
 
 
 class TestActionRequest:

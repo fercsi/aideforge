@@ -2,6 +2,7 @@ import asyncio
 from typing import Any, TypeVar, abstractmethod
 
 from aideforge.structs.theme import Theme
+
 from .lifecycle import Lifecycle
 
 __all__ = ["Terminal"]

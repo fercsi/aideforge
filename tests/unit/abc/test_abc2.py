@@ -1,13 +1,14 @@
-import pytest
 from unittest.mock import MagicMock
 
+import pytest
+
 from aideforge.abc.agent_blueprint import AbstractAgentBlueprint
-from aideforge.abc.tool import AgentToolProtocol
-from aideforge.abc.terminal import Terminal
-from aideforge.abc.storage import AbstractStorage
 from aideforge.abc.agent_runtime import AbstractAgentRuntime
 from aideforge.abc.callback import AgentCallbackHandler
 from aideforge.abc.command import BaseCommand
+from aideforge.abc.storage import AbstractStorage
+from aideforge.abc.terminal import Terminal
+from aideforge.abc.tool import AgentToolProtocol
 
 
 class TestAbstractAgentBlueprint:

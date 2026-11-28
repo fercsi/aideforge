@@ -1,21 +1,22 @@
 import pytest
+
 from aideforge.results import (
-    Success,
+    CommandError,
+    CommandExecutionError,
+    CommandOutput,
+    CommandResult,
+    CommandSuccess,
     Error,
     ErrorCode,
-    UnknownCommand,
-    InvalidArgument,
-    CommandExecutionError,
-    LlmError,
-    InternalError,
-    CommandOutput,
     ExitAssistant,
+    InternalError,
+    InvalidArgument,
+    LlmError,
     LlmResponse,
-    CommandSuccess,
-    CommandError,
-    CommandResult,
     PromptError,
     PromptResult,
+    Success,
+    UnknownCommand,
 )
 
 

@@ -1,9 +1,15 @@
-import pytest
-from pydantic import ValidationError
 from unittest.mock import MagicMock
 
+import pytest
+from pydantic import ValidationError
+
 from aideforge.storage.memory import MemoryStorage
-from aideforge.structs.abc import BaseStruct, BaseIncrementalStruct, BaseEvent, ChangeProperty
+from aideforge.structs.abc import (
+    BaseEvent,
+    BaseIncrementalStruct,
+    BaseStruct,
+    ChangeProperty,
+)
 from aideforge.structs.agent import AgentConfig
 from aideforge.structs.llm import LlmConfig
 from aideforge.structs.theme import Theme

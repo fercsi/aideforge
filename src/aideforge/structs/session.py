@@ -4,8 +4,9 @@ from pydantic import BaseModel, Field
 
 from aideforge.tools import ToolPolicy
 from aideforge.utils import IdType, create_id
-from .agent import AgentConfig, ContextInfo
+
 from .abc import BaseStruct
+from .agent import AgentConfig, ContextInfo
 
 # from .event import SessionEvent
 from .llm import LlmConfig

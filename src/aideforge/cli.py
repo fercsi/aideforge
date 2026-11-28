@@ -8,9 +8,9 @@ import re
 import readline
 import signal
 import sys
+from dataclasses import dataclass, field
 from functools import partial
 from typing import Any, Callable, cast
-from dataclasses import dataclass, field
 
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.outputs import LLMResult
@@ -20,8 +20,13 @@ from aideforge.abc.callback import AgentCallbackHandler
 from aideforge.abc.terminal import Terminal
 from aideforge.agent import ActionRequest, ApprovalDecision
 from aideforge.assistant import Assistant, TemplateResolver
-from aideforge.structs.settings import AssistantSettings, UiSettings, SettingsGroup, ThinkingOption
-from aideforge.structs.theme import Theme#, ThemeColor, to_term_colors
+from aideforge.structs.settings import (
+    AssistantSettings,
+    SettingsGroup,
+    ThinkingOption,
+    UiSettings,
+)
+from aideforge.structs.theme import Theme  # , ThemeColor, to_term_colors
 from aideforge.terminal.rich import RichTerminal
 
 __all__ = ["Cli", "CliCallbackHandler"]

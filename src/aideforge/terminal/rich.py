@@ -2,12 +2,13 @@ import readline
 import sys
 from typing import Any, Literal, TypeVar
 
-
 from rich import errors, markup
 from rich.color import Color as RichColor
 from rich.console import Console as RichConsole
 from rich.style import Style as RichStyle
-from rich.theme import Theme as RichTheme, ThemeStackError
+from rich.theme import Theme as RichTheme
+from rich.theme import ThemeStackError
+
 from aideforge.abc.terminal import Terminal
 from aideforge.structs.theme import DecorationType, TextStyle, Theme
 

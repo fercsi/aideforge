@@ -1,16 +1,17 @@
+from unittest.mock import MagicMock, PropertyMock, patch
+
 import pytest
-from unittest.mock import MagicMock, patch, PropertyMock
 from pydantic import ValidationError
 
+from aideforge.abc.storage import AbstractStorage
 from aideforge.assistant import Assistant
+from aideforge.storage import MemoryStorage
 from aideforge.structs.agent import AgentConfig
 from aideforge.structs.llm import LlmConfig
 from aideforge.structs.session import SessionState
 from aideforge.structs.settings import AssistantSettings, UiSettings
-from aideforge.storage import MemoryStorage
 from aideforge.tools import ToolPolicy
-from aideforge.utils import create_id, IdType
-from aideforge.abc.storage import AbstractStorage
+from aideforge.utils import IdType, create_id
 
 
 class TestAssistant:

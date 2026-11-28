@@ -3,7 +3,7 @@ from typing import Any, ClassVar, Literal, cast, get_args
 
 from pydantic import BaseModel, Field
 
-from aideforge.utils import IdType, id_to_timestamp, create_id
+from aideforge.utils import IdType, create_id, id_to_timestamp
 
 __all__ = [
     "BaseEvent",

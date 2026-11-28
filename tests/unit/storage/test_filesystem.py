@@ -1,10 +1,16 @@
-import pytest
-import tempfile
 import os
+import tempfile
 from pathlib import Path
 
+import pytest
+
 from aideforge.storage.filesystem import FileSystemStorage
-from aideforge.structs.abc import BaseStruct, BaseIncrementalStruct, BaseEvent, ChangeProperty
+from aideforge.structs.abc import (
+    BaseEvent,
+    BaseIncrementalStruct,
+    BaseStruct,
+    ChangeProperty,
+)
 from aideforge.structs.agent import AgentConfig
 from aideforge.structs.llm import LlmConfig
 from aideforge.structs.theme import Theme

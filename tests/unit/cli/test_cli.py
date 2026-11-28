@@ -1,15 +1,21 @@
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-from unittest.mock import MagicMock, AsyncMock, patch
+from langchain.messages import AIMessage
+from langchain_core.outputs import LLMResult
 from pydantic import ValidationError
 
-from aideforge.cli import Cli, CliCallbackHandler, PsActionResolver, _eval_answer
 from aideforge.agent.types import ActionRequest, ApprovalDecision
 from aideforge.assistant import Assistant
+from aideforge.cli import (
+    Cli,
+    CliCallbackHandler,
+    PsActionResolver,
+    _eval_answer,
+)
+from aideforge.storage import MemoryStorage
 from aideforge.structs.settings import UiSettings
 from aideforge.structs.theme import Theme
-from aideforge.storage import MemoryStorage
-from langchain_core.outputs import LLMResult
-from langchain.messages import AIMessage
 
 
 class TestCliCallbackHandler:

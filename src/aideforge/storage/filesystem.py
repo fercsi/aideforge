@@ -3,10 +3,11 @@
 
 import json
 import os
-import yaml
 from itertools import product
 from pathlib import Path
 from typing import Any, ClassVar, Protocol, cast
+
+import yaml
 
 from aideforge.abc.storage import (
     AbstractStorage,
@@ -14,17 +15,18 @@ from aideforge.abc.storage import (
     StructT,
 )
 from aideforge.structs.abc import (
-    BaseStruct,
-    BaseIncrementalStruct,
     BaseEvent,
+    BaseIncrementalStruct,
+    BaseStruct,
     ChangeProperty,
     StructProxy,
 )
 from aideforge.utils import deep_merge, remove_nones
 
 try:
-    import aiosqlite
     import sqlite3
+
+    import aiosqlite
     from langgraph.checkpoint.sqlite import SqliteSaver
     from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 

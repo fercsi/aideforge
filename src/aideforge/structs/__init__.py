@@ -11,4 +11,4 @@ from .mcp import McpServerConfig
 from .session import AgentState, SessionState
 from .settings import AssistantSettings, BaseSettings, UiSettings
 from .theme import TextStyle, Theme
-from .tool import ToolModeConfig, ToolConfig, ToolPolicy
+from .tool import ToolConfig, ToolModeConfig, ToolPolicy

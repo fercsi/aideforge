@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from aideforge.structs.tool import ToolModeConfig, ToolConfig
+from aideforge.structs.tool import ToolConfig, ToolModeConfig
 from aideforge.tools import ToolPolicy
 
 

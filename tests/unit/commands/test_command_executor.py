@@ -1,14 +1,18 @@
-import pytest
 from unittest.mock import MagicMock
 
-from aideforge.command_executor import CommandExecutor
-from aideforge.abc.command import BaseCommand
+import pytest
+
 from aideforge.abc.assistant import AbstractAssistant
+from aideforge.abc.command import BaseCommand, CommandArgumentError
+from aideforge.command_executor import CommandExecutor
 from aideforge.results import (
-    Success, CommandResult, CommandExecutionError, 
-    InternalError, InvalidArgument, UnknownCommand
+    CommandExecutionError,
+    CommandResult,
+    InternalError,
+    InvalidArgument,
+    Success,
+    UnknownCommand,
 )
-from aideforge.abc.command import CommandArgumentError
 
 
 class TestCommandExecutor:

@@ -2,7 +2,8 @@ import asyncio
 from abc import abstractmethod
 from typing import Protocol, TypeVar
 
-from aideforge.structs.abc import BaseStruct, BaseIncrementalStruct, BaseEvent
+from aideforge.structs.abc import BaseEvent, BaseIncrementalStruct, BaseStruct
+
 from .lifecycle import Lifecycle
 
 __all__ = ["AbstractStorage", "AgentCheckpointStoreProtocol", "StructT"]

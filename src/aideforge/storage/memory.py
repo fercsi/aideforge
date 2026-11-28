@@ -7,9 +7,9 @@ from aideforge.abc.storage import (
     StructT,
 )
 from aideforge.structs.abc import (
-    BaseStruct,
-    BaseIncrementalStruct,
     BaseEvent,
+    BaseIncrementalStruct,
+    BaseStruct,
     ChangeProperty,
     StructProxy,
 )

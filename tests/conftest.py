@@ -1,12 +1,13 @@
-import pytest
 from unittest.mock import MagicMock
-from aideforge.abc.storage import AbstractStorage
-from aideforge.abc.agent_runtime import AbstractAgentRuntime
+
+import pytest
+
 from aideforge.abc.agent_blueprint import AbstractAgentBlueprint
+from aideforge.abc.agent_runtime import AbstractAgentRuntime
+from aideforge.abc.storage import AbstractStorage
+from aideforge.agent.runtime import _models_in_use
 from aideforge.structs.session import AgentState
 from aideforge.utils import create_id
-from aideforge.agent.runtime import _models_in_use
-
 
 pytestmark = [
     pytest.mark.unit,

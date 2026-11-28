@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Annotated, Any, ClassVar, Literal, Union, TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from aideforge.exceptions import DuplicateKeyError
+
 from .abc import BaseStruct
 from .llm import LlmConfig
 from .theme import Theme, theme_collection

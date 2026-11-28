@@ -1,7 +1,11 @@
 import pytest
 from pydantic import ValidationError
 
-from aideforge.structs.mcp import McpHttpServerConfig, McpStdioServerConfig, McpServerConfig
+from aideforge.structs.mcp import (
+    McpHttpServerConfig,
+    McpServerConfig,
+    McpStdioServerConfig,
+)
 
 
 class TestMcpHttpServerConfig:

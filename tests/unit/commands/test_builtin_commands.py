@@ -1,12 +1,19 @@
-import pytest
-from unittest.mock import MagicMock
 from argparse import Namespace
+from unittest.mock import MagicMock
 
-from aideforge.commands.help import HelpCommand
+import pytest
+
+from aideforge.abc.command import BaseCommand
 from aideforge.commands.agent import AgentCommand
 from aideforge.commands.exit import ExitCommand
-from aideforge.abc.command import BaseCommand
-from aideforge.results import CommandOutput, CommandResult, InvalidArgument, Success, ExitAssistant
+from aideforge.commands.help import HelpCommand
+from aideforge.results import (
+    CommandOutput,
+    CommandResult,
+    ExitAssistant,
+    InvalidArgument,
+    Success,
+)
 
 
 class TestHelpCommand:

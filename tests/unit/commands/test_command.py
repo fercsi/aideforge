@@ -1,10 +1,15 @@
-import pytest
 from argparse import Namespace
-
-from aideforge.abc.command import CommandArgumentParser, BaseCommand, CommandArgumentError
-from aideforge.results import Success, CommandResult
-from aideforge.abc.assistant import AbstractAssistant
 from unittest.mock import MagicMock
+
+import pytest
+
+from aideforge.abc.assistant import AbstractAssistant
+from aideforge.abc.command import (
+    BaseCommand,
+    CommandArgumentError,
+    CommandArgumentParser,
+)
+from aideforge.results import CommandResult, Success
 
 
 class TestCommandArgumentParser:

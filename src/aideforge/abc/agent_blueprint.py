@@ -10,8 +10,8 @@ if TYPE_CHECKING:
     from aideforge.structs.agent import AgentConfig
     from aideforge.structs.llm import LlmConfig
     from aideforge.structs.session import AgentState
-    from aideforge.utils import IdType
     from aideforge.tools import ToolBlueprintType
+    from aideforge.utils import IdType
 
 __all__ = [
     "AbstractAgentBlueprint",

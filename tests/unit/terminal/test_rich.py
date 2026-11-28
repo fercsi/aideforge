@@ -1,10 +1,17 @@
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-from unittest.mock import MagicMock, AsyncMock, patch
 from pydantic import ValidationError
 
-from aideforge.terminal.rich import RichTerminal, _to_rich_theme, _to_rich_style
-from aideforge.structs.theme import Theme, TextStyle, DecorationType, TextStyles, theme_collection
 from aideforge.abc.terminal import Terminal
+from aideforge.structs.theme import (
+    DecorationType,
+    TextStyle,
+    TextStyles,
+    Theme,
+    theme_collection,
+)
+from aideforge.terminal.rich import RichTerminal, _to_rich_style, _to_rich_theme
 
 
 class TestRichTerminal:

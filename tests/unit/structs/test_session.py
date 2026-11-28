@@ -1,10 +1,10 @@
 import pytest
 from pydantic import ValidationError
 
-from aideforge.structs.session import AgentState, SessionState
 from aideforge.structs.agent import AgentConfig, ContextInfo
 from aideforge.structs.llm import LlmConfig
-from aideforge.utils import create_id, IdType
+from aideforge.structs.session import AgentState, SessionState
+from aideforge.utils import IdType, create_id
 
 
 class TestAgentState:

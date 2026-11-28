@@ -1,9 +1,10 @@
-import pytest
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from aideforge.abc.command import BaseCommand
+from aideforge.commands import _import_commands, default_commands
 from aideforge.results import CommandResult, Success
-from aideforge.commands import default_commands, _import_commands
 
 
 class TestCommandsInit:

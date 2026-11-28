@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
-from typing import Any, AsyncGenerator, Generator, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, AsyncGenerator, Generator
 
 from .lifecycle import Lifecycle
 
@@ -11,9 +11,10 @@ if TYPE_CHECKING:
     from aideforge.results import PromptResult
     from aideforge.structs.session import SessionState
     from aideforge.structs.settings import SettingsGroup
-    from .runtime import AbstractAgentRuntime
+
     from .callback import AgentCallbackHandler
     from .command import BaseCommand
+    from .runtime import AbstractAgentRuntime
     from .storage import AbstractStorage
 
 __all__ = ["AbstractAssistant", "TemplateResolver"]

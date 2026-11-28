@@ -1,23 +1,24 @@
-import pytest
-from pydantic import ValidationError
 from typing import Literal
 from unittest.mock import MagicMock
 
+import pytest
+from pydantic import ValidationError
+
+from aideforge.abc.storage import AbstractStorage
+from aideforge.structs.llm import LlmConfig
 from aideforge.structs.settings import (
-    BaseSettings,
     AssistantSettings,
-    UiSettings,
+    BaseSettings,
     DisplaySettings,
     HistorySettings,
-    ThinkingOption,
     SettingsGroup,
+    ThinkingOption,
+    UiSettings,
+    _settings_registry,
+    get_settings_type,
     serializable_settings,
     validate_settings,
-    get_settings_type,
-    _settings_registry,
 )
-from aideforge.structs.llm import LlmConfig
-from aideforge.abc.storage import AbstractStorage
 
 
 class TestThinkingOption:

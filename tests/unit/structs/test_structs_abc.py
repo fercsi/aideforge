@@ -1,16 +1,17 @@
-import pytest
 from datetime import datetime
+
+import pytest
 from pydantic import ValidationError
 
 from aideforge.structs.abc import (
-    BaseStruct,
     BaseEvent,
     BaseIncrementalStruct,
+    BaseStruct,
     ChangeProperty,
     PropertyChangeType,
     StructProxy,
 )
-from aideforge.utils import create_id, IdType
+from aideforge.utils import IdType, create_id
 
 
 class TestBaseStruct:

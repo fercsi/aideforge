@@ -1,8 +1,15 @@
-import pytest
 from datetime import datetime, timezone
 from uuid import UUID
 
-from aideforge.utils import deep_merge, remove_nones, create_id, id_to_timestamp, IdType
+import pytest
+
+from aideforge.utils import (
+    IdType,
+    create_id,
+    deep_merge,
+    id_to_timestamp,
+    remove_nones,
+)
 
 
 class TestDeepMerge:

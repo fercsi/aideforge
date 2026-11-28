@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from aideforge.structs.session import AgentState
     from aideforge.tools import ToolPolicy
     from aideforge.utils import IdType
+
     from .types import ActionRequest, ApprovalDecision
 
 __all__ = [
