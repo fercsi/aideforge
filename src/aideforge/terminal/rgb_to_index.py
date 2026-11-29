@@ -7,7 +7,7 @@ try:
     from rich.color import Color, ColorSystem, ColorType
 
     RICH_SUPPORTED = True
-except:
+except ModuleNotFoundError:
     RICH_SUPPORTED = False
 
 __all__ = ["web_to_xterm_index", "rgb_to_xterm_index"]

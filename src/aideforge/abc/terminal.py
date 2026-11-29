@@ -77,6 +77,7 @@ class Terminal(Lifecycle):
         self,
         prompt: str,
         *,
+        history: bool = True,
         style: str | None = None,
         **kwargs: Any,
     ) -> str:

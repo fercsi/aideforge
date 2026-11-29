@@ -84,7 +84,14 @@ class RichTerminal(RichConsole, Terminal):
             pass
         self.push_theme(rich_theme)
 
-    def input(self, prompt: str, *, style: str | None = None, **kwargs) -> str:
+    def input(
+        self,
+        prompt: str,
+        *,
+        history: bool = True,
+        style: str | None = None,
+        **kwargs,
+    ) -> str:
         """Read a line of input from the user.
 
         Parameters
@@ -119,7 +126,12 @@ class RichTerminal(RichConsole, Terminal):
             style_start = "".join(f"[{n}]" for n in style_names)
             style_end = "[/]" * len(style_names)
             prompt = style_start + prompt + style_end
-        return RichConsole.input(self, prompt)
+        if not history:
+            readline.set_auto_history(False)
+        answer = RichConsole.input(self, prompt)
+        if not history:
+            readline.set_auto_history(True)
+        return answer
 
     def print(self, *args, smart_end: str | None = None, **kwargs) -> None:
         """Print output to the terminal.

@@ -18,7 +18,7 @@ try:
     from langgraph.checkpoint.memory import InMemorySaver
 
     LANGGRAPH_SUPPORTED = True
-except:
+except ModuleNotFoundError:
     LANGGRAPH_SUPPORTED = False
 
 __all__ = ["MemoryStorage"]

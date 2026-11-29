@@ -18,7 +18,6 @@ __all__ = [
     "AssistantSettings",
     "BaseSettings",
     "SettingsGroup",
-    "Switch",
     "ThinkingOption",
     "UiSettings",
     "get_settings_type",

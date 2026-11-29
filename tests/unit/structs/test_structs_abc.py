@@ -207,7 +207,7 @@ class TestChangeProperty:
             version: int = 1
             test_prop: str = "old"
 
-        s = MyIncStruct(kind="test", version=1)
+        MyIncStruct(kind="test", version=1)
         with pytest.raises(ValidationError):
             ChangeProperty(
                 property_name="test_prop",

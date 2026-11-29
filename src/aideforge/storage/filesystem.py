@@ -3,6 +3,7 @@
 
 import json
 import os
+import sqlite3
 from itertools import product
 from pathlib import Path
 from typing import Any, ClassVar, Protocol, cast
@@ -24,14 +25,12 @@ from aideforge.structs.abc import (
 from aideforge.utils import deep_merge
 
 try:
-    import sqlite3
-
     import aiosqlite
     from langgraph.checkpoint.sqlite import SqliteSaver
     from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
     LANGGRAPH_SUPPORTED = True
-except:
+except ModuleNotFoundError:
     LANGGRAPH_SUPPORTED = False
 
 __all__ = ["FileSystemStorage"]
@@ -289,7 +288,7 @@ class FileSystemStorage(AbstractStorage):
                     elif ext == ".json":
                         data = json.load(f)
                     elif ext == ".jsonl":
-                        data = [json.loads(l) for l in f]
+                        data = [json.loads(line) for line in f]
                         data = data[0] if len(data) == 1 else data
                     else:
                         continue

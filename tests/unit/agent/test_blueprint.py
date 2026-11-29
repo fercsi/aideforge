@@ -22,14 +22,14 @@ class MockBaseTool(BaseTool):
 
 def _create_mock_tool_class(name="mock_tool"):
     """Create a mock tool class for testing."""
-    code = f'''
+    code = f"""
 class DynamicTool(BaseTool):
     name: str = "{name}"
     description: str = "Mock {name} tool"
-    
+
     def _run(self, *args, **kwargs):
         return "mock result"
-'''
+"""
     namespace = {"BaseTool": BaseTool}
     exec(code, namespace)
     return namespace["DynamicTool"]
@@ -148,7 +148,6 @@ class TestAgentBlueprintTools:
 
     def test_prepare_tools_with_tool_class(self):
         mock_tool_class = _create_mock_tool_class("test_tool")
-        mock_instance = mock_tool_class()
 
         config = AgentConfig(
             name="test_agent",
@@ -164,7 +163,6 @@ class TestAgentBlueprintTools:
 
     def test_prepare_tools_with_preconfigured_tool(self):
         mock_tool_class = _create_mock_tool_class("preconfigured_tool")
-        mock_instance = mock_tool_class()
         preconfigured = PreconfiguredTool(tool=mock_tool_class)
 
         config = AgentConfig(
@@ -181,7 +179,6 @@ class TestAgentBlueprintTools:
 
     def test_prepare_tools_with_custom_name(self):
         mock_tool_class = _create_mock_tool_class("original_name")
-        mock_instance = mock_tool_class()
 
         config = AgentConfig(
             name="test_agent",
@@ -196,7 +193,6 @@ class TestAgentBlueprintTools:
 
     def test_prepare_tools_with_config(self):
         mock_tool_class = _create_mock_tool_class("configured_tool")
-        mock_instance = mock_tool_class()
 
         config = AgentConfig(
             name="test_agent",

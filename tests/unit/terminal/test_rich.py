@@ -25,7 +25,7 @@ class TestRichTerminal:
 
     def test_creation_with_history(self):
         history = ["cmd1", "cmd2", "cmd3"]
-        terminal = RichTerminal(history=history)
+        RichTerminal(history=history)
         # History is loaded into readline
 
     def test_set_history(self):
@@ -50,13 +50,13 @@ class TestRichTerminal:
 
     def test_input_without_style(self):
         terminal = RichTerminal()
-        with patch.object(terminal, "input", return_value="test") as mock_input:
+        with patch.object(terminal, "input", return_value="test"):
             result = terminal.input("prompt> ")
         assert result == "test"
 
     def test_input_with_style(self):
         terminal = RichTerminal()
-        with patch.object(terminal, "input", return_value="test") as mock_input:
+        with patch.object(terminal, "input", return_value="test"):
             result = terminal.input("prompt> ", style="prompt_string")
         assert result == "test"
 

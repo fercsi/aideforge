@@ -103,7 +103,7 @@ class TestBaseCommand:
             def execute(self, args):
                 return Success()
 
-        cmd = TestCommand(self.mock_assistant)
+        TestCommand(self.mock_assistant)
         assert len(setup_called) == 1
 
     def test_parse_args_success(self):

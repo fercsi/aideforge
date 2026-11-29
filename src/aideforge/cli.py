@@ -5,7 +5,6 @@ import argparse
 import asyncio
 import json
 import re
-import readline
 import signal
 import sys
 from collections.abc import Callable
@@ -77,9 +76,9 @@ class CliCallbackHandler(AgentCallbackHandler, BaseCallbackHandler):
         if thinking == ThinkingOption.OFF:
             return
         terminal = self._shared.terminal
-        assert terminal is not None, (
-            "on_llm_end: terminal has not been initialized."
-        )
+        assert (
+            terminal is not None
+        ), "on_llm_end: terminal has not been initialized."
         show_text = thinking in (
             ThinkingOption.TEXT,
             ThinkingOption.ALL,
@@ -92,9 +91,9 @@ class CliCallbackHandler(AgentCallbackHandler, BaseCallbackHandler):
         )
         show_details = thinking == ThinkingOption.DETAILS
 
-        assert len(response.generations) > 0, (
-            "on_llm_end: Response does not have generations."
-        )
+        assert (
+            len(response.generations) > 0
+        ), "on_llm_end: Response does not have generations."
         for gen in response.generations[0]:  # currently, no multiple prompts
             # there won't be multiple response variants, but who knows
             terminal.print()
@@ -137,9 +136,9 @@ class CliCallbackHandler(AgentCallbackHandler, BaseCallbackHandler):
         if thinking != ThinkingOption.DETAILS:
             return
         terminal = self._shared.terminal
-        assert terminal is not None, (
-            "on_tool_end: terminal has not been initialized."
-        )
+        assert (
+            terminal is not None
+        ), "on_tool_end: terminal has not been initialized."
         terminal.print()
         terminal.print(
             f"{type(output).__name__} <{output.tool_call_id}>",
@@ -173,9 +172,9 @@ class CliCallbackHandler(AgentCallbackHandler, BaseCallbackHandler):
         # Traceback settings?
         # kwargs?
         terminal = self._shared.terminal
-        assert terminal is not None, (
-            "on_llm_error: terminal has not been initialized."
-        )
+        assert (
+            terminal is not None
+        ), "on_llm_error: terminal has not been initialized."
         terminal.print(f"LLM ERROR: {exception}", style="warning")
 
     # AgentCallbackHandler callbacks
@@ -184,9 +183,9 @@ class CliCallbackHandler(AgentCallbackHandler, BaseCallbackHandler):
         if not self._shared.settings["display.show_warnings"]:
             return
         terminal = self._shared.terminal
-        assert terminal is not None, (
-            "on_warning: terminal has not been initialized."
-        )
+        assert (
+            terminal is not None
+        ), "on_warning: terminal has not been initialized."
         terminal.print(f"WARNING: {content}", style="warning")
 
 
@@ -295,13 +294,13 @@ class Cli:
         settings = assistant.settings
 
         ui_settings = assistant.settings.ui
-        assert isinstance(ui_settings, UiSettings), (
-            f"Expected UiSettings, got {type(ui_settings).__name__}"
-        )
+        assert isinstance(
+            ui_settings, UiSettings
+        ), f"Expected UiSettings, got {type(ui_settings).__name__}"
         assistant_settings = assistant.settings.assistant
-        assert isinstance(assistant_settings, AssistantSettings), (
-            f"Expected AssistantSettings, got {type(assistant_settings).__name__}"
-        )
+        assert isinstance(
+            assistant_settings, AssistantSettings
+        ), f"Expected AssistantSettings, got {type(assistant_settings).__name__}"
 
         terminal = self._terminal
 
@@ -312,8 +311,7 @@ class Cli:
         self._shared.settings = settings
         self._shared.terminal = self._terminal
 
-        history = assistant.session.history
-        terminal.set_history(history)
+        terminal.set_history(session.history)
 
         welcome = assistant.current_agent.state.config.welcome_message
         if welcome:
@@ -365,7 +363,7 @@ class Cli:
                     )
         finally:
             await assistant.acleanup()
-            print(f"\nSession {assistant.session.session_id} has ended.")
+            print(f"\nSession {session.session_id} has ended.")
 
     def _action_input(self, request: ActionRequest) -> ApprovalDecision:
         """Prompt the user for approval of a tool action.
@@ -380,29 +378,22 @@ class Cli:
         ApprovalDecision
             The user's approval decision.
         """
-        colors = self._shared.colors
-        display = self._shared.ui_settings.display
+        terminal = self._terminal
+        display = self._shared.settings["display"]
         extension = PsActionResolver(request)
         ps_text = self._assistant.render_template(
             display.tool_prompt_string, extension
         )
-        ps_err = None
-        _color_print(colors.tool_prompt_string, ps_text, end="")
         while True:
-            _set_color(colors.tool_input)
-            answer = input("")
-            _reset_color(colors.tool_input)
-            histlen = readline.get_current_history_length()
-            if histlen > 0:
-                readline.remove_history_item(histlen - 1)
+            answer = terminal.input(
+                ps_text, style="tool_prompt_string", history=False
+            )
             decision = _eval_answer(answer)
             if decision is not None:
                 return decision
-            if ps_err is None:
-                ps_err = self._assistant.eval_prompt_string(
-                    display.tool_prompt_error_string, extender
-                )
-            _color_print(colors.tool_prompt_string, ps_err, end="")
+            ps_text = self._assistant.eval_prompt_string(
+                display.tool_prompt_error_string, extension
+            )
 
     async def _aaction_input(self, request: ActionRequest) -> ApprovalDecision:
         """Prompt the user asynchronously for approval of a tool action.
@@ -417,29 +408,22 @@ class Cli:
         ApprovalDecision
             The user's approval decision.
         """
-        colors = self._shared.colors
-        display = self._shared.ui_settings.display
+        terminal = self._terminal
+        display = self._shared.settings["display"]
         extension = PsActionResolver(request)
         ps_text = self._assistant.render_template(
             display.tool_prompt_string, extension
         )
-        ps_err = None
-        _color_print(colors.tool_prompt_string, ps_text, end="")
         while True:
-            _set_color(colors.tool_input)
-            answer = await ainput("")
-            _reset_color(colors.tool_input)
-            histlen = readline.get_current_history_length()
-            if histlen > 0:
-                readline.remove_history_item(histlen - 1)
+            answer = await terminal.ainput(
+                ps_text, style="tool_prompt_string", history=False
+            )
             decision = _eval_answer(answer)
             if decision is not None:
                 return decision
-            if ps_err is None:
-                ps_err = self._assistant.eval_prompt_string(
-                    display.tool_prompt_error_string, extender
-                )
-            _color_print(colors.tool_prompt_string, ps_err, end="")
+            ps_text = self._assistant.eval_prompt_string(
+                display.tool_prompt_error_string, extension
+            )
 
 
 class PsActionResolver(TemplateResolver):

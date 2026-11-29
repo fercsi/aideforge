@@ -33,6 +33,7 @@ from aideforge.structs.settings import (
 )
 from aideforge.structs.theme import theme_collection
 from aideforge.tools import ToolBlueprintType
+from aideforge.utils import IdType
 
 __all__ = [
     "Assistant",

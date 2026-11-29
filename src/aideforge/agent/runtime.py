@@ -6,7 +6,7 @@ import asyncio
 # import io
 import os
 import warnings
-from collections.abc import AsyncGenerator, Awaitable, Callable
+from collections.abc import AsyncGenerator, Awaitable, Callable, Generator
 
 # from contextlib import redirect_stderr
 from threading import Lock
@@ -363,7 +363,8 @@ class AgentRuntime(AbstractAgentRuntime):
         _ = runtime
         messages = state["messages"]
 
-        with warnings.catch_warnings(record=True) as captured_warnings:
+        # with warnings.catch_warnings(record=True) as captured_warnings:
+        with warnings.catch_warnings(record=True):
             # Don't show warnings on falling back with token counting
             warnings.simplefilter("always")
             trimmed = trim_messages(

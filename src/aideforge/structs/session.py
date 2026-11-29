@@ -96,7 +96,7 @@ class SessionState(BaseStruct):
     """*Model metadata*.
     Format string for storage name, interpolated with the struct instance.
     """
-    kinds: ClassVar["sessions"] = "sessions"
+    kinds: ClassVar[Literal["sessions"]] = "sessions"
     """*Model metadata*.
     Sub-directory for grouping sessions.
     """

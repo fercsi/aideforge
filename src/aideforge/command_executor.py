@@ -112,9 +112,9 @@ class CommandExecutor:
         if err:
             return InvalidArgument(error_message=str(err))
         try:
-            assert hasattr(args, "func"), (
-                f"Command '{name}' does not have an execution path."
-            )
+            assert hasattr(
+                args, "func"
+            ), f"Command '{name}' does not have an execution path."
             return args.func(args)
         except AssertionError as exc:
             return InternalError.from_exception(exc)
