@@ -1,0 +1,82 @@
+name: Maintenance
+
+on:
+  #schedule: # Mondays 03:00 UTC
+  #  - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility-test:
+    name: Compatibility test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install package and test dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[test]"
+
+      - name: Run pytest
+        run: pytest
+
+  fresh-install-check:
+    name: Fresh wheel install and import check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Build distribution packages
+        run: python -m pip install --upgrade pip build && python -m build
+
+      - name: Install built wheel into a clean temporary venv and test import
+        run: |
+          python -m venv /tmp/verify-env
+          /tmp/verify-env/bin/pip install --no-cache-dir dist/*.whl
+          /tmp/verify-env/bin/python -c "import importlib; importlib.import_module('__name_of_your_package__')"
+
+  package-audit:
+    name: Lint and metadata audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install ruff and twine
+        run: python -m pip install --upgrade pip ruff twine build
+
+      - name: Run ruff check
+        run: ruff check .
+
+      - name: Build and check package metadata
+        run: python -m build && twine check dist/*
