@@ -45,6 +45,7 @@ Refactoring
 
 Code quality improvements targeted before stable release:
 
+* **Synchron solution** - Synchron solution has been only partly implemented.
 * **Consistent Result Status** — All successful results use ``status="OK"``
   discriminator
 * **Event Registration** — Unified event system with validation in

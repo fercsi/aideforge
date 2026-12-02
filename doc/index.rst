@@ -1,7 +1,4 @@
-.. AideForge documentation master file, created by
-   sphinx-quickstart on Sat Nov 14 08:54:03 2026.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+.. Sphinx dicumentation:
    `reStructuredText <https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html>`_
 
 AideForge Documentation
@@ -28,6 +25,7 @@ embeddable in your own applications.
    commands
    storage
    cli
+   skills
    mcp
    api/aideforge
    todo

@@ -297,20 +297,3 @@ License
 
 AideForge is released under the **MIT License**. See ``LICENSE`` file for
 details.
-
-.. toctree::
-   :hidden:
-   :maxdepth: 1
-
-   agents
-   settings
-   structs
-   templates
-   themes
-   tools
-   commands
-   storage
-   cli
-   mcp
-   api/aideforge
-   todo

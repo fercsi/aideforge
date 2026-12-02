@@ -1,4 +1,5 @@
 Managing MCP solutions
 ======================
 
-TODO
+.. note::
+   MCP is currently not supported.
