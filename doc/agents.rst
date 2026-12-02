@@ -16,8 +16,7 @@ Overview
   :class:`~aideforge.structs.agent.AgentConfig` (YAML/JSON or programmatically)
 * **Persistent**: Stored in the configured storage backend, shared across
   sessions
-* **Composable**: Each agent declares its own tools, model, context limits,
-  and resources
+* **Composable**: Each agent declares its own tools, model, and resources
 * **Session-aware**: Agent state (history, tool permissions) is preserved
   when switching
 
@@ -181,8 +180,8 @@ Each entry is an :class:`~aideforge.structs.mcp.McpServerConfig` (see also
 Creating an Agent
 -----------------
 
-File-Based (Recommended)
-^^^^^^^^^^^^^^^^^^^^^^^^
+File-Based
+^^^^^^^^^^
 
 Create a YAML file in the agents storage directory (default: ``~/.aideforge/agents/``):
 
@@ -217,9 +216,6 @@ Create a YAML file in the agents storage directory (default: ``~/.aideforge/agen
    resources:
      - path: "resources/security_checklist.md"
        type: "Checklist"
-   context:
-     max_input_tokens: 16000
-     max_output_tokens: 4000
 
 The agent loads automatically on next startup.
 
@@ -273,6 +269,7 @@ Loading
 ^^^^^^^
 
 On assistant startup:
+
 1. Default agent blueprint created (if no agents configured)
 2. All ``AgentConfig`` structs loaded from storage
 3. Each config converted to ``AgentBlueprint``
@@ -282,6 +279,7 @@ Instantiation
 ^^^^^^^^^^^^^
 
 When an agent becomes active (via ``/agent use`` or first use):
+
 1. ``AgentBlueprint.instantiate()`` creates an ``AgentRuntime``
 2. Tools resolved from tool pool and configured
 3. LLM configuration resolved (agent's > assistant's > default)
@@ -299,33 +297,33 @@ Switching Agents
 Persistence
 ^^^^^^^^^^^
 
-Agent configurations persisted via storage backend (``FileSystemStorage`` by
+Agent configurations persisted via storage backend (``MemoryStorage`` by
 default). Runtime state (history, tool policy overrides) stored per-session.
 
 Best Practices
 --------------
 
-* **One agent per domain** — Keep agents focused (coding, writing, analysis)
-* **Explicit tool policies** — Set ``policy`` per tool; avoid relying on
+* **One agent per domain**: Keep agents focused (coding, writing, analysis)
+* **Explicit tool policies**: Set ``policy`` per tool; avoid relying on
   ``default_tool_policy`` for security-sensitive tools
-* **Version control agent configs** — Store YAML in your project for team
+* **Version control agent configs**: Store YAML in your project for team
   sharing
-* **Use resources for static knowledge** — Inject guidelines, API docs,
+* **Use resources for static knowledge**: Inject guidelines, API docs,
   checklists via ``resources`` rather than bloating system prompt
-* **Set context limits** — Configure ``max_input_tokens``/``max_output_tokens``
+.. * **Set context limits**: Configure ``max_input_tokens``/``max_output_tokens``
   per agent to match task complexity and model capabilities
 
 Troubleshooting
 ---------------
 
-* **Agent not appearing in ``/agent list``** — Verify file is in storage
+* **Agent not appearing in ``/agent list``**: Verify file is in storage
   directory and has ``kind: agent``, ``name`` field
-* **Tool not available** — Check ``type`` matches a registered tool in tool
+* **Tool not available**: Check ``type`` matches a registered tool in tool
   pool; verify tool name in ``tools`` dict
-* **Resource not loading** — Ensure storage backend configured; path is
+* **Resource not loading**: Ensure storage backend configured; path is
   relative to storage root
-* **Model not using agent's LLM** — Verify ``llm`` field in config; check
-  ``force_llm`` behavior in ``_prepare_llm_config``
+* **Model not using agent's LLM**: Verify ``llm`` field in config; check
+  ``force_llm`` behavior in ``AgentBlueprint.instantiate``
 
 See Also
 --------
