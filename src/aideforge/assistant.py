@@ -124,7 +124,7 @@ class Assistant(AbstractAssistant, TemplateResolver):
         # Setup overall settings
         self._settings = SettingsGroup(storage=storage)
         if default_settings is None:
-            default_settings = [AssistantSettings()]
+            default_settings = [AssistantSettings(llm=llm)]
         elif not isinstance(default_settings, list):
             default_settings = [default_settings]
         for settings in default_settings:

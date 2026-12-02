@@ -520,3 +520,15 @@ def _eval_answer(answer: str) -> ApprovalDecision | None:
     if answer in ("yatfr", "yesallforrun", "yestoalltoolsforrun"):
         return ApprovalDecision.APPROVE_ALL_TOOLS_FOR_RUN
     return None
+
+
+if __name__ == "__main__":
+    import asyncio
+    import sys
+
+    if len(sys.argv) < 2:
+        print("Usage:\npython -m aideforge.cli MODEL", file=sys.stderr)
+        sys.exit(1)
+    assistant = Assistant(llm={"model": sys.argv[1]})
+    cli = Cli(assistant=assistant)
+    asyncio.run(cli.arun())
