@@ -386,7 +386,7 @@ class FileSystemStorage(AbstractStorage):
                 newline="\n",
             )
         elif ext in ("yaml", "yml"):
-            data = struct.model_dump(**EXCLUSIONS)
+            data = struct.model_dump(mode="json", **EXCLUSIONS)
             with open(path, "w", encoding="utf-8") as f:
                 yaml.dump(data, f, allow_unicode=True, sort_keys=False)
         else:
@@ -412,7 +412,7 @@ class FileSystemStorage(AbstractStorage):
             with path.open("a", encoding="utf-8") as f:
                 f.write(json_str + "\n")
         elif ext in ("yaml", "yml"):
-            data = struct.model_dump(**EXCLUSIONS)
+            data = struct.model_dump(mode="json", **EXCLUSIONS)
             with path.open("a", encoding="utf-8") as f:
                 f.write("---\n")
                 yaml.dump(data, f, allow_unicode=True, sort_keys=False)
