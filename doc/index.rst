@@ -4,11 +4,16 @@
 AideForge Documentation
 =======================
 
-AideForge is an **agent-based AI assistant framework** built for developers
-who want a programmable, extensible, and terminal-native AI companion. It
-provides a structured foundation for building specialized AI agents with
-custom tools, models, and workflows — all controllable from a rich CLI or
-embeddable in your own applications.
+.. centered:: **Your assistant, your way.**
+
+AideForge is an **agent-based AI assistant framework** designed for developers
+who want a programmable, extensible, and terminal-native AI companion.
+
+It provides a structured foundation for building specialized AI agents using
+custom tools, commands, models from various providers, and workflows tailored
+to your needs. AideForge offers a rich CLI for interactive use while also
+providing an API that allows it to be embedded into your own applications,
+whether they are web-based or use other interfaces.
 
 .. toctree::
    :maxdepth: 2

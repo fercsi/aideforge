@@ -36,30 +36,35 @@ Key Features
 Architecture Overview
 ---------------------
 
-.. code-block:: text
+.. admonition:: TODO
 
-   ┌─────────────────────────────────────────────────────────────┐
-   │                         Assistant                           │
+   Create architectural diagram!
+
+.. #code-block:: text
+
+   This is a very stupid diagram
+   ┌────────────────────────────────────────────────────────────┐
+   │                         Assistant                          │
    │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────────┐  │
    │  │  Agent   │  │  Agent   │  │  Agent   │  │  Commands  │  │
    │  │ Blueprint│  │ Blueprint│  │ Blueprint│  │            │  │
    │  └────┬─────┘  └────┬─────┘  └────┬─────┘  └─────┬──────┘  │
-   │       │             │             │             │          │
-   │       ▼             ▼             ▼             ▼          │
+   │       │             │             │              │         │
+   │       ▼             ▼             ▼              ▼         │
    │  ┌──────────────────────────────────────────────────────┐  │
-   │  │                   Agent Runtime                       │  │
+   │  │                   Agent Runtime                      │  │
    │  │  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐  │  │
    │  │  │  Tool   │  │  Tool   │  │  Tool   │  │   LLM   │  │  │
    │  │  │  Pool   │  │  Pool   │  │  Pool   │  │ Config  │  │  │
    │  │  └─────────┘  └─────────┘  └─────────┘  └─────────┘  │  │
    │  └──────────────────────────────────────────────────────┘  │
-   │       │                                                     │
-   │       ▼                                                     │
+   │       │                                                    │
+   │       ▼                                                    │
    │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐         │
    │  │  Storage    │  │  Settings   │  │  Templates  │         │
    │  │ (FS/Memory) │  │             │  │             │         │
    │  └─────────────┘  └─────────────┘  └─────────────┘         │
-   └─────────────────────────────────────────────────────────────┘
+   └────────────────────────────────────────────────────────────┘
 
 Installation
 ------------
@@ -69,6 +74,13 @@ Requirements
 
 * **Python 3.11+**
 * **LangChain ecosystem** (core, langgraph, provider packages)
+
+  .. note::
+
+     AideForge is designed to be flexible and extensible, allowing integration
+     with different agent frameworks and AI systems through appropriate
+     implementations. Its current agent implementation is built around the
+     LangChain ecosystem.
 
 Install from PyPI
 ^^^^^^^^^^^^^^^^^
@@ -83,10 +95,22 @@ Install from PyPI
    pip install aideforge[anthropic]     # Anthropic Claude
    pip install aideforge[groq]          # Groq inference
    pip install aideforge[ollama]        # Local Ollama models
-   pip install aideforge[sqlite]        # SQLite-backed storage
+   # You can use any other model supported by the LangChain ecosystem.
+   pip install langchain-*
 
-   # All providers + storage
-   pip install aideforge[openai,anthropic,groq,ollama,sqlite]
+   # SQLite-backend storage
+   pip install aideforge[sqlite]
+
+.. note::
+
+   SQLite is included in the Python standard library, but AideForge
+   accesses it asynchronously. Checkpoints are always stored in a database,
+   making SQLite necessary when using the default storage backend and
+   creating a persistent assistant. If you prefer another database, you can
+   use an alternative implementation instead.
+
+List of available LangChain providers:
+https://docs.langchain.com/oss/python/integrations/providers/all_providers
 
 Install from Source
 ^^^^^^^^^^^^^^^^^^^
@@ -117,7 +141,7 @@ Quick Start
 
    .. code-block:: bash
 
-      python -m aideforge.cli
+      python -m aideforge.cli openai:gpt-40-mini
 
    Or create a custom entry script:
 
@@ -126,13 +150,12 @@ Quick Start
 
       from aideforge.assistant import Assistant
       from aideforge.cli import Cli
-      from aideforge.structs.llm import LlmConfig
+      from aideforge.structs import LlmConfig
 
       # Configure your model
       llm = LlmConfig(
           provider="openai",
           model="gpt-4o-mini",
-          # api_key="..."  # or use env var
       )
 
       # Create assistant and CLI
@@ -145,17 +168,10 @@ Quick Start
    .. code-block:: text
 
       $ python my_assistant.py
-      14:32 default@gpt-4o-mini> Hello!
+      default@gpt-4o-mini> Hello!
       Hello! How can I help you today?
-
-      14:32 default@gpt-4o-mini> /agent list
+      default@gpt-4o-mini> /agent list
       ✓ default
-
-      14:32 default@gpt-4o-mini> /model list
-      Available models:
-        gpt-4o-mini (current)
-        gpt-4o
-        claude-3-5-sonnet
 
 Creating Your First Agent
 -------------------------
@@ -170,11 +186,12 @@ configured storage path).
    version: 1
    name: code_reviewer
    description: "Senior code reviewer for security and quality"
-   default_tool_policy: ask
    system_prompt: |
      You are a senior software engineer performing code reviews.
      Focus on security, performance, and maintainability.
      Provide specific, actionable feedback.
+   welcome_message: "Welcome to code_reviewer!"
+   default_tool_policy: ask
    tools:
      read_file:
        type: filesystem
@@ -192,10 +209,13 @@ Restart the CLI and switch agents:
 
 .. code-block:: text
 
-   14:32 default@gpt-4o-mini> /agent use code_reviewer
-   Switched to agent: code_reviewer
+   default@gpt-4o-mini> /agent use code_reviewer
    Welcome to code_reviewer!
-   14:33 code_reviewer@gpt-4o-mini>
+   code_reviewer@gpt-4o-mini>
+
+.. note::
+
+   Tools in this example are not part of AideForge, they must be created.
 
 Project Structure
 -----------------

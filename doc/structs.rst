@@ -52,8 +52,7 @@ Meta information
    Format string used to derive the default storage name. It is interpolated
    with the structure instance as the ``struct`` argument.
 
-``storage_mode`` (``ClassVar[Literal["snapshot", "incremental"]]``,
-default ``"snapshot"``)
+``storage_mode`` (``ClassVar[Literal["snapshot", "incremental"]]``, default ``"snapshot"``)
    Controls how changes are stored. In ``"snapshot"`` mode, the stored object
    is overwritten. In ``"incremental"`` mode, the original object is preserved
    and changes are stored incrementally.

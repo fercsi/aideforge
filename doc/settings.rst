@@ -18,7 +18,7 @@ Domains
 -------
 
 assistant (``AssistantSettings``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Controls core assistant behavior.
 

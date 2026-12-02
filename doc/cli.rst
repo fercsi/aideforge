@@ -69,16 +69,18 @@ The async loop performs:
 2. **Theme** — Apply current theme to terminal
 3. **Welcome** — Print agent's ``welcome_message`` if set
 4. **Loop** — Until EOF/Ctrl+C/exit:
+
    a. Render prompt string via template system
    b. Read input via ``terminal.ainput()``
    c. Skip empty input
    d. Create ``aprompt_processor()`` for the query
    e. Process response stream:
-      - ``ActionRequest`` → Show approval dialog, send decision
-      - ``LlmResponse`` → Print with ``response`` style
-      - ``CommandOutput`` → Print with ``output`` style
-      - ``Error`` → Print with ``output_error`` style
-      - ``ExitAssistant`` → Break loop
+
+      * ``ActionRequest`` → Show approval dialog, send decision
+      * ``LlmResponse`` → Print with ``response`` style
+      * ``CommandOutput`` → Print with ``output`` style
+      * ``Error`` → Print with ``output_error`` style
+      * ``ExitAssistant`` → Break loop
 5. **Cleanup** — ``await assistant.acleanup()``
 
 Prompt String

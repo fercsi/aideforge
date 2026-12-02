@@ -128,7 +128,8 @@ Incremental Storage
 Structs with ``storage_mode = "incremental"`` (e.g., ``SessionState``)
 append events as JSONL lines:
 
-.. code-block:: jsonl
+.. code-block:: json
+   :force:
 
    {"kind": "session", "version": 1, "name": "abc123", ...}
    {"event_type": "change-property", "property": "input_count", "new_value": 1}

@@ -3,7 +3,7 @@ Agents
 
 An **agent** is a self-contained AI persona with a specific system prompt, tool
 set, model configuration, and resources. Agents allow you to create specialized
-assistants for different tasks — coding, research, writing, analysis — each
+assistants for different tasks (coding, research, writing, analysis) each
 with tailored capabilities.
 
 Agents are identified by a unique name and can be switched dynamically during
@@ -12,13 +12,13 @@ a session using the ``/agent`` command.
 Overview
 --------
 
-* **Configuration-driven** — Agents are defined via ``AgentConfig`` (YAML/JSON
-  or programmatically)
-* **Persistent** — Stored in the configured storage backend, shared across
+* **Configuration-driven**: Agents are defined via
+  :class:`~aideforge.structs.agent.AgentConfig` (YAML/JSON or programmatically)
+* **Persistent**: Stored in the configured storage backend, shared across
   sessions
-* **Composable** — Each agent declares its own tools, model, context limits,
+* **Composable**: Each agent declares its own tools, model, context limits,
   and resources
-* **Session-aware** — Agent state (history, tool permissions) is preserved
+* **Session-aware**: Agent state (history, tool permissions) is preserved
   when switching
 
 The ``/agent`` Command
@@ -28,19 +28,19 @@ Manage agents interactively during a session:
 
 .. code-block:: text
 
-   /agent list              # List all available agents (current marked with ✓)
-   /agent use <NAME>        # Switch to agent <NAME>
-   /agent swap              # Toggle between current and previous agent
+   /agent list        # List all available agents (current marked with ✓)
+   /agent use <NAME>  # Switch to agent <NAME>
+   /agent swap        # Toggle between current and previous agent
 
 Agent Configuration
 -------------------
 
-Agents are configured via ``AgentConfig`` (see ``src/aideforge/structs/agent.py``).
+Agents are configured via :class:`~aideforge.structs.agent.AgentConfig`.
 Configuration can be provided as:
 
 * **YAML/JSON files** in the agents storage directory
 * **Python dictionaries** passed programmatically
-* **``AgentConfig`` objects** directly
+* :class:`~aideforge.structs.agent.AgentConfig` **objects** directly
 
 Schema Reference
 ^^^^^^^^^^^^^^^^
@@ -65,22 +65,22 @@ Schema Reference
      - ``str``
      - Human-readable purpose description
    * - ``default_tool_policy``
-     - ``ToolPolicy``
+     - :class:`~aideforge.tools.ToolPolicy`
      - Default tool access policy (default: ``ASK``)
    * - ``tools``
-     - ``dict[str, ToolConfig]``
+     - ``dict[str,`` :class:`~aideforge.structs.tool.ToolConfig` ``]``
      - Tool configurations keyed by user-defined name
    * - ``system_prompt``
      - ``str``
      - System prompt defining agent behavior
    * - ``resources``
-     - ``list[str \| Content]``
+     - ``list[str | Content]``
      - Resource paths or ``Content`` objects to embed in system prompt
    * - ``welcome_message``
      - ``str``
      - Message shown when agent is activated
    * - ``llm``
-     - ``LlmConfig \| None``
+     - ``LlmConfig | None``
      - Agent-specific model configuration (optional)
    * - ``mcp_servers``
      - ``list[McpServerConfig]``
@@ -94,10 +94,10 @@ Tool Policy
 
 ``ToolPolicy`` controls whether a tool requires approval:
 
-* ``INHERIT`` — Use agent's default policy
-* ``ALLOW`` — Execute without prompting
-* ``ASK`` — Prompt for permission each invocation
-* ``DENY`` — Block tool entirely
+* ``INHERIT``: Use agent's default policy
+* ``ALLOW``: Execute without prompting
+* ``ASK``: Prompt for permission each invocation
+* ``DENY``: Block tool entirely
 
 Tools Configuration
 ^^^^^^^^^^^^^^^^^^^
@@ -113,14 +113,33 @@ The ``tools`` dictionary maps a **user-chosen name** to a ``ToolConfig``:
        config:
          root_path: "/home/user"    # Tool-specific config
 
-* ``type`` — The tool type to instantiate (defaults to the key name).
+* ``type``: The tool type to instantiate (defaults to the key name).
   Allows using the same tool type multiple times with different configs.
-* ``policy`` — Overrides ``default_tool_policy`` for this tool.
-* ``config`` — Arbitrary tool-specific configuration.
+* ``policy``: Overrides ``default_tool_policy`` for this tool.
+* ``config``: Arbitrary tool-specific configuration.
+
+.. note::
+
+   If no additional name is needed, specifying the type as the user-chosen
+   name is sufficient; there is no need to specify it separately in the
+   ``type`` field.
+
+   .. code-block:: yaml
+
+      tools:
+        filesystem:
+
+   Which conforms to the following.
+
+   .. code-block:: yaml
+
+      tools:
+        filesystem:
+          type: "filesystem"
+          policy: "inherit"
 
 Resources
 ^^^^^^^^^
-
 Resources inject external content into the agent's system prompt. Each entry
 is either a path string or a ``Content`` object:
 
@@ -134,30 +153,30 @@ is either a path string or a ``Content`` object:
        type: "Reference"
 
 ``Content`` fields:
-* ``content`` — Inline text (mutually exclusive with ``path``)
-* ``path`` — Storage path to load content from
-* ``type`` — Tag used in XML wrapper (default: ``"Instruction"``)
 
-Resources are wrapped as ``<Type>content</Type>`` in the final system prompt.
+* ``content``: Inline text (mutually exclusive with ``path``)
+* ``path``: Storage path to load content from
+* ``type``: Tag used in XML wrapper (default: ``"Instruction"``)
 
-Context Configuration
-^^^^^^^^^^^^^^^^^^^^^
-
-``ContextConfig`` controls token limits:
-
-.. code-block:: yaml
-
-   context:
-     max_input_tokens: 8000
-     max_output_tokens: 2000
-
-If ``None``, limits are derived from the model's profile at runtime.
+.. Context Configuration
+   ^^^^^^^^^^^^^^^^^^^^^
+   
+   ``ContextConfig`` controls token limits:
+   
+   .. code-block:: yaml
+   
+      context:
+        max_input_tokens: 8000
+        max_output_tokens: 2000
+   
+   If ``None``, limits are derived from the model's profile at runtime.
 
 MCP Servers
 ^^^^^^^^^^^
 
 ``mcp_servers`` lists Model Context Protocol servers this agent can access.
-Each entry is an ``McpServerConfig`` (see MCP documentation).
+Each entry is an :class:`~aideforge.structs.mcp.McpServerConfig` (see also
+:doc:`mcp`).
 
 Creating an Agent
 -----------------

@@ -64,7 +64,7 @@ upload:
 	$(TWINE) upload --attestations $(DISTBASE).*
 
 apidoc:
-	$(SPHINXAPIDOC) --force --separate --remove-old -o $(DOCAPIDIR) $(PACKAGEDIR)
+	$(SPHINXAPIDOC) --force --separate --remove-old --no-toc -o $(DOCAPIDIR) $(PACKAGEDIR)
 
 html:
 	$(SPHINXBUILD) --write-all --builder html $(DOCDIR) $(DOCBUILDDIR)/html
