@@ -213,6 +213,14 @@ Create a YAML file in the agents storage directory (default: ``~/.aideforge/agen
      linter:
        type: python_lint
        policy: ask
+   default_skill_policy: deny
+   default_skill_script_policy: ask
+   skills:
+     pdf-processing:
+       policy: allow
+       script_policy: allow
+       scripts:
+         remove-pdf: deny
    resources:
      - path: "resources/security_checklist.md"
        type: "Checklist"
