@@ -306,7 +306,7 @@ class Cli:
 
         theme = settings.get_theme()
         terminal.set_theme(theme)
-        prompt_string = ui_settings.display.prompt_string
+        prompt_string = ui_settings.display.prompt.default
 
         self._shared.settings = settings
         self._shared.terminal = self._terminal
@@ -382,17 +382,17 @@ class Cli:
         display = self._shared.settings["display"]
         extension = PsActionResolver(request)
         ps_text = self._assistant.render_template(
-            display.tool_prompt_string, extension
+            display.prompt.tool, extension
         )
         while True:
             answer = terminal.input(
-                ps_text, style="tool_prompt_string", history=False
+                ps_text, style="approval_prompt_string", history=False
             )
             decision = _eval_answer(answer)
             if decision is not None:
                 return decision
             ps_text = self._assistant.eval_prompt_string(
-                display.tool_prompt_error_string, extension
+                display.prompt.approval_error, extension
             )
 
     async def _aaction_input(self, request: ActionRequest) -> ApprovalDecision:
@@ -412,17 +412,17 @@ class Cli:
         display = self._shared.settings["display"]
         extension = PsActionResolver(request)
         ps_text = self._assistant.render_template(
-            display.tool_prompt_string, extension
+            display.prompt.tool, extension
         )
         while True:
             answer = await terminal.ainput(
-                ps_text, style="tool_prompt_string", history=False
+                ps_text, style="approval_prompt_string", history=False
             )
             decision = _eval_answer(answer)
             if decision is not None:
                 return decision
             ps_text = self._assistant.eval_prompt_string(
-                display.tool_prompt_error_string, extension
+                display.prompt.approval_error, extension
             )
 
 
