@@ -221,7 +221,7 @@ class AgentRuntime(AbstractAgentRuntime):
 
                             if decision == ApprovalDecision.ALWAYS:
                                 self._tool_policy[tool_name] = ToolPolicy.ALLOW
-                            elif decision == ApprovalDecision.ALWAYS_ALL_TOOLS:
+                            elif decision == ApprovalDecision.ALWAYS_ALL_CALLS:
                                 for name in self._tool_policy:
                                     self._tool_policy[name] = ToolPolicy.ALLOW
 
@@ -232,8 +232,8 @@ class AgentRuntime(AbstractAgentRuntime):
                                 tool_policy[tool_name] = ToolPolicy.ALLOW
                                 action = "approve"
                             elif decision in (
-                                ApprovalDecision.ALWAYS_ALL_TOOLS,
-                                ApprovalDecision.APPROVE_ALL_TOOLS_FOR_RUN,
+                                ApprovalDecision.ALWAYS_ALL_CALLS,
+                                ApprovalDecision.APPROVE_ALL_CALLS_FOR_RUN,
                             ):
                                 for name in tool_policy:
                                     tool_policy[name] = ToolPolicy.ALLOW

@@ -514,9 +514,9 @@ def _eval_answer(answer: str) -> ApprovalDecision | None:
         return ApprovalDecision.ALWAYS
     answer = re.sub(r"[\W\d_]+", "", answer)
     if answer in ("aat", "alwaysall", "alwaysalltools"):
-        return ApprovalDecision.ALWAYS_ALL_TOOLS
+        return ApprovalDecision.ALWAYS_ALL_CALLS
     if answer in ("yfr", "yesforrun", "approveforrun"):
         return ApprovalDecision.APPROVE_FOR_RUN
     if answer in ("yatfr", "yesallforrun", "yestoalltoolsforrun"):
-        return ApprovalDecision.APPROVE_ALL_TOOLS_FOR_RUN
+        return ApprovalDecision.APPROVE_ALL_CALLS_FOR_RUN
     return None

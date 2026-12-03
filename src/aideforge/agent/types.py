@@ -40,27 +40,27 @@ class ApprovalDecision(StrEnum):
     Attributes
     ----------
     APPROVE : str
-        Approve the current tool call and continue.
+        Approve the current tool/script call and continue.
     REJECT : str
-        Reject the current tool call and continue.
+        Reject the current tool/script call and continue.
     ALWAYS : str
-        Always approve this tool call until the end of session, including the
-        current one.
-    ALWAYS_ALL_TOOLS : str
-        Always approve all tool calls until the end of session, including the
-        current one.
+        Always approve this tool/script call until the end of session,
+        including the current one.
+    ALWAYS_ALL_CALLS : str
+        Always approve all tool/script calls until the end of session,
+        including the current one.
     APPROVE_FOR_RUN : str
-        Approve the current tool call for this run.
-    APPROVE_ALL_TOOLS_FOR_RUN : str
-        Approve the all tool calls for this run.
+        Approve the current tool/script call for this run.
+    APPROVE_ALL_CALLS_FOR_RUN : str
+        Approve the all tool/script calls for this run.
     """
 
     APPROVE = "approve"
     REJECT = "reject"
     ALWAYS = "always"
-    ALWAYS_ALL_TOOLS = "always_all_tools"
+    ALWAYS_ALL_CALLS = "always_all_calls"
     APPROVE_FOR_RUN = "approve_for_run"
-    APPROVE_ALL_TOOLS_FOR_RUN = "approve_all_tools_for_run"
+    APPROVE_ALL_CALLS_FOR_RUN = "approve_all_calls_for_run"
 
 
 class AgentSetup(BaseModel):
