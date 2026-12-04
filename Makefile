@@ -3,6 +3,7 @@ MODULE = aideforge
 RUN = uv run
 PY := $(RUN) python
 INSTALL = uv pip install
+PRECOMMIT := $(RUN) pre-commit
 
 BUILD := $(PY) -m build
 TWINE := $(PY) -m twine
@@ -20,13 +21,14 @@ PACKAGEDIR = src/aideforge
 
 # High level targets
 
-.PHONY: help pypi doc tools clean
+.PHONY: help lint pypi doc tools clean
 
 help:
 	@echo AideForge $(VERSION) make utility
 	@echo
 	@echo High level targets:
 	@echo "    make help: Help how to use make"
+	@echo "    make lint: Run pre-commit checks and formatting"
 	@echo "    make doc: Create documentation"
 	@echo "    make pypi: Build and Upload current version to PyPi"
 	@echo "    make clean: Clean up work space"
@@ -38,6 +40,9 @@ help:
 	@echo "    make upload: Upload packages to PyPi"
 	@echo "    make apidoc: Create rst source from code"
 	@echo "    make html: Create html from rst source"
+
+lint:
+	$(PRECOMMIT) run --all-files
 
 pypi: upload build sign
 
