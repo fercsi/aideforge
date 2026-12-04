@@ -124,14 +124,12 @@ class BaseSettings(BaseStruct):
             self._storage.store_struct(self)
 
 
-class DisplaySettings(BaseModel):
-    """Display and prompt configuration for the CLI."""
-
-    prompt_string: str = Field(
-        default="@\\[{agent}]> ",
-        description="Template for the prompt string with {agent} and {model} placeholders.",
+class PromptSettings(BaseModel):
+    default: str = Field(
+        default="{agent}@{model}> ",
+        description="Template for the default prompt string.",
     )
-    tool_prompt_string: str = Field(
+    tool: str = Field(
         default=(
             "Permission required:\n"
             "  tool: {tool}\n"
@@ -141,13 +139,22 @@ class DisplaySettings(BaseModel):
         ),
         description="Template for tool permission prompts.",
     )
-    tool_prompt_error_string: str = Field(
+    approval_error: str = Field(
         default=(
             "y/yes, n/no, a/always, aat/always all tools, yfr/yes for run, "
             "yatfr/yes to all tool for run\n"
             "? "
         ),
         description="Template for tool permission error prompts.",
+    )
+
+
+class DisplaySettings(BaseModel):
+    """Display and prompt configuration for the CLI."""
+
+    prompt: PromptSettings = Field(
+        default_factory=PromptSettings,
+        description="Prompt strings for various inputs",
     )
     thinking: ThinkingOption = Field(
         default=ThinkingOption.OFF,

@@ -46,8 +46,8 @@ class TextStyles(BaseModel):
     ----------
     prompt_string : TextStyle or None, optional
         Style for the prompt string.
-    tool_prompt_string : TextStyle or None, optional
-        Style for tool permission prompts.
+    approval_prompt_string : TextStyle or None, optional
+        Style for permission prompts.
     input : TextStyle or None, optional
         Style for user input text/prompt.
     tool_input : TextStyle or None, optional
@@ -78,7 +78,7 @@ class TextStyles(BaseModel):
 
     # Input
     prompt_string: TextStyle | None = None
-    tool_prompt_string: TextStyle | None = None
+    approval_prompt_string: TextStyle | None = None
     input: TextStyle | None = None
     tool_input: TextStyle | None = None
     # Assistant
@@ -134,7 +134,7 @@ theme_collection: dict[str, Theme] = {
         name="default",
         text_styles={
             "welcome_message": {"color": "bright_yellow"},
-            "tool_prompt_string": {"color": "bright_cyan"},
+            "approval_prompt_string": {"color": "bright_cyan"},
             "llm_id": {"color": "white"},
             "llm_thinking": {"color": "bright_black"},
             "llm_tool_call": {"color": "cyan"},
