@@ -2,14 +2,10 @@
 from __future__ import annotations
 
 import asyncio
-
-# import io
 import os
+import threading
 import warnings
 from collections.abc import AsyncGenerator, Awaitable, Callable, Generator
-
-# from contextlib import redirect_stderr
-from threading import Lock
 from typing import Any
 
 # SUPRESS HUGGINGFACE WARNINGS
@@ -26,6 +22,8 @@ from typing import Any
 # environments.
 #
 # See also `_get_token_count` and `_trim_text` below for more workarounds
+# import io
+# from contextlib import redirect_stderr
 os.environ["TRANSFORMERS_VERBOSITY"] = "error"
 # os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
 
@@ -41,6 +39,7 @@ from langchain.agents.middleware import (
 # from langchain.agents.middleware.types import awrap_model_call
 from langchain.chat_models import BaseChatModel, init_chat_model
 from langchain.messages import (
+    BaseMessage,
     HumanMessage,
     RemoveMessage,
     trim_messages,
@@ -139,7 +138,8 @@ class AgentRuntime(AbstractAgentRuntime):
             checkpointer=checkpointer,
         )
 
-        self._threads_lock = asyncio.Lock()
+        self._threads_lock = threading.Lock()
+        self._athreads_lock = asyncio.Lock()
 
     @property
     def state(self) -> AgentState:
@@ -154,9 +154,74 @@ class AgentRuntime(AbstractAgentRuntime):
         | list[AgentCallbackHandler]
         | None = None,
     ) -> Generator[ActionRequest, ApprovalDecision, LlmResponse | LlmError]:
-        raise NotImplementedError(
-            "Synchron version of prompt processor is not implemented, yet"
-        )
+        with self._threads_lock:  # to be sure
+            if thread_idx >= len(self._threads):
+                self._threads.extend(
+                    [None] * (thread_idx - len(self._threads) + 1)
+                )
+            if self._threads[thread_idx] is None:
+                self._threads[thread_idx] = create_id("thread")
+            thread_id = self._threads[thread_idx]
+
+        tool_policy = self._tool_policy.copy()
+        try:
+            message = HumanMessage(content=prompt)
+
+            config = {
+                "configurable": {"thread_id": str(thread_id)},
+            }
+            if callbacks:
+                if not isinstance(callbacks, list):
+                    callbacks = [callbacks]
+                config["callbacks"] = callbacks
+            state = self._agent.get_state(config)
+            prev_msg_cnt = (
+                len(state.values["messages"])
+                if "messages" in state.values
+                else 0
+            )
+            response = self._agent.invoke(
+                {"messages": [message]}, config=config
+            )
+            state = self._agent.get_state(config)
+            while state.interrupts:
+                decisions = []
+                for interrupt in state.interrupts:
+                    for acreq in interrupt.value.get("action_requests", []):
+                        tool_name = acreq["name"]
+                        if (
+                            tool_name not in tool_policy
+                            or tool_policy[tool_name] == ToolPolicy.DENY
+                        ):
+                            action = "reject"
+                        elif tool_policy[tool_name] == ToolPolicy.ALLOW:
+                            action = "approve"
+                        else:  # ToolPolicy.ASK
+                            # send action request to caller
+                            decision = yield ActionRequest.model_validate(acreq)
+                            action = self._decision_to_action(
+                                decision, tool_name, tool_policy
+                            )
+                        decisions.append({"type": action})
+                response = self._agent.invoke(
+                    LangGraphCommand(resume={"decisions": decisions}),
+                    config=config,
+                )
+                state = self._agent.get_state(config)
+
+            self._update_context_info(state.values["messages"][prev_msg_cnt:])
+
+            return LlmResponse(content=response["messages"][-1].content)
+        except Exception as exc:
+            # TODO: Somehow separate LLM and other errors:
+            # Many LLMs with many interfaces: TODO work out more
+            if hasattr(exc, "body") and "error" in exc.body:
+                # OpenAI and compatible
+                err_msg = exc.body["error"].get("message", str(exc))
+            else:
+                err_msg = str(exc)
+            return LlmError(error_message=err_msg)
+            # return InternalError.from_exception(exc)
 
     async def aprompt_processor(
         self,
@@ -169,7 +234,7 @@ class AgentRuntime(AbstractAgentRuntime):
     ) -> AsyncGenerator[
         ActionRequest | LlmResponse | LlmError, ApprovalDecision
     ]:
-        async with self._threads_lock:  # to be sure
+        async with self._athreads_lock:  # to be sure
             if thread_idx >= len(self._threads):
                 self._threads.extend(
                     [None] * (thread_idx - len(self._threads) + 1)
@@ -214,32 +279,9 @@ class AgentRuntime(AbstractAgentRuntime):
                         else:  # ToolPolicy.ASK
                             # send action request to caller
                             decision = yield ActionRequest.model_validate(acreq)
-                            if not isinstance(decision, ApprovalDecision):
-                                raise ValueError(
-                                    f"Invalid decision response `{decision}`"
-                                )
-
-                            if decision == ApprovalDecision.ALWAYS:
-                                self._tool_policy[tool_name] = ToolPolicy.ALLOW
-                            elif decision == ApprovalDecision.ALWAYS_ALL_CALLS:
-                                for name in self._tool_policy:
-                                    self._tool_policy[name] = ToolPolicy.ALLOW
-
-                            if decision in (
-                                ApprovalDecision.ALWAYS,
-                                ApprovalDecision.APPROVE_FOR_RUN,
-                            ):
-                                tool_policy[tool_name] = ToolPolicy.ALLOW
-                                action = "approve"
-                            elif decision in (
-                                ApprovalDecision.ALWAYS_ALL_CALLS,
-                                ApprovalDecision.APPROVE_ALL_CALLS_FOR_RUN,
-                            ):
-                                for name in tool_policy:
-                                    tool_policy[name] = ToolPolicy.ALLOW
-                                action = "approve"
-                            else:
-                                action = str(decision)
+                            action = self._decision_to_action(
+                                decision, tool_name, tool_policy
+                            )
                         decisions.append({"type": action})
                 response = await self._agent.ainvoke(
                     LangGraphCommand(resume={"decisions": decisions}),
@@ -247,35 +289,7 @@ class AgentRuntime(AbstractAgentRuntime):
                 )
                 state = await self._agent.aget_state(config)
 
-            ctxinfo = self._state.context_info
-            ctxinfo.last_input_tokens = 0
-            ctxinfo.last_output_tokens = 0
-            ctxinfo.last_total_tokens = 0
-            ctxinfo.last_reasoning_tokens = 0
-            for msg in state.values["messages"][prev_msg_cnt:]:
-                if msg.type != "ai":
-                    continue
-                usage = (
-                    msg.usage_metadata if hasattr(msg, "usage_metadata") else {}
-                )
-                details = usage.get("output_token_details", {})
-                ctxinfo.last_input_tokens += usage.get("input_tokens", 0)
-                ctxinfo.last_output_tokens = usage.get("output_tokens", 0)
-                ctxinfo.last_total_tokens = usage.get("total_tokens", 0)
-                ctxinfo.last_reasoning_tokens = details.get("reasoning", 0)
-            message = response["messages"][-1]
-            usage = (
-                message.usage_metadata
-                if hasattr(message, "usage_metadata")
-                else {}
-            )
-            details = usage.get("output_token_details", {})
-            context_usage = (
-                usage.get("input_tokens", 0)
-                + usage.get("output_tokens", 0)
-                - details.get("reasoning", 0)
-            )
-            ctxinfo.current_tokens = context_usage
+            self._update_context_info(state.values["messages"][prev_msg_cnt:])
 
             yield LlmResponse(content=response["messages"][-1].content)
         except Exception as exc:
@@ -309,6 +323,67 @@ class AgentRuntime(AbstractAgentRuntime):
             if policy == ToolPolicy.INHERIT:
                 policy = ToolPolicy.ASK  # global default is hard coded!
         self._tool_policy[tool_name] = policy
+
+    # PRIVATE METHODS
+
+    def _decision_to_action(
+        self,
+        decision: ApprovalDecision,
+        tool_name: str,
+        tool_policy: dict[str, ToolPolicy],
+    ) -> str:
+        if not isinstance(decision, ApprovalDecision):
+            raise ValueError(f"Invalid decision response `{decision}`")
+
+        if decision == ApprovalDecision.ALWAYS:
+            self._tool_policy[tool_name] = ToolPolicy.ALLOW
+        elif decision == ApprovalDecision.ALWAYS_ALL_TOOLS:
+            for name in self._tool_policy:
+                self._tool_policy[name] = ToolPolicy.ALLOW
+
+        if decision in (
+            ApprovalDecision.ALWAYS,
+            ApprovalDecision.APPROVE_FOR_RUN,
+        ):
+            tool_policy[tool_name] = ToolPolicy.ALLOW
+            action = "approve"
+        elif decision in (
+            ApprovalDecision.ALWAYS_ALL_TOOLS,
+            ApprovalDecision.APPROVE_ALL_TOOLS_FOR_RUN,
+        ):
+            for name in tool_policy:
+                tool_policy[name] = ToolPolicy.ALLOW
+            action = "approve"
+        else:
+            action = str(decision)
+        return action
+
+    def _update_context_info(self, messages: list[BaseMessage]) -> None:
+        ctxinfo = self._state.context_info
+        ctxinfo.last_input_tokens = 0
+        ctxinfo.last_output_tokens = 0
+        ctxinfo.last_total_tokens = 0
+        ctxinfo.last_reasoning_tokens = 0
+        for msg in messages:
+            if msg.type != "ai":
+                continue
+            usage = msg.usage_metadata if hasattr(msg, "usage_metadata") else {}
+            details = usage.get("output_token_details", {})
+            ctxinfo.last_input_tokens += usage.get("input_tokens", 0)
+            ctxinfo.last_output_tokens = usage.get("output_tokens", 0)
+            ctxinfo.last_total_tokens = usage.get("total_tokens", 0)
+            ctxinfo.last_reasoning_tokens = details.get("reasoning", 0)
+        message = messages[-1]
+        usage = (
+            message.usage_metadata if hasattr(message, "usage_metadata") else {}
+        )
+        details = usage.get("output_token_details", {})
+        context_usage = (
+            usage.get("input_tokens", 0)
+            + usage.get("output_tokens", 0)
+            - details.get("reasoning", 0)
+        )
+        ctxinfo.current_tokens = context_usage
 
     def _init_context_config(self) -> None:
         """Resolve and validate the context configuration for the agent.
@@ -472,7 +547,7 @@ def _get_model_instance(llm: LlmConfig) -> BaseChatModel:
 # a few models, memory leaks are not expected to be an issue. In the future,
 # we may consider evicting models that have not been used for a long time.
 _models_in_use = {}
-_models_lock = Lock()
+_models_lock = threading.Lock()
 
 # TEMPORARILY REMOVED
 # def _get_token_count(model: BaseChatModel, text: str) -> tuple[int, bool]:
