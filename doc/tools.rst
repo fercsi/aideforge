@@ -8,17 +8,19 @@ with fine-grained access control.
 
 .. important::
 
-   The current tool implementation is built on **LangChain's ``BaseTool``**
-   abstraction. Tools created with AideForge's tool classes will not work with
-   alternative (non-LangChain) AideForge implementations. This is an
-   implementation detail that may change in future versions.
+   The current tool implementation is built on LangChain's "BaseTool"
+   abstraction. While AideForge is designed to be flexible and does not
+   inherently depend on LangChain, the current implementation specifically
+   targets the LangChain ecosystem. Its architecture allows alternative
+   implementations to be developed for other frameworks or backends, but
+   providing such implementations is outside the scope of this project.
+
 
 Architecture
 ------------
 
 * **``AgentToolProtocol``** — Minimal interface (``name``, ``description``)
 * **``BaseAideForgeTool``** — Sync tool base with description templating
-* **``AideForgeStructuredTool``** — Structured input tool (Pydantic schema)
 * **``BaseAsyncTool``** — Async-first tool with sync bridge
 * **``PreconfiguredTool``** — Tool class + config bundle (partial application)
 * **``ToolConfig``** — Persistent per-agent tool configuration (policy, config)
@@ -27,6 +29,8 @@ Architecture
 Tool Types
 ----------
 
+.. _baseaideforgetool:
+
 BaseAideForgeTool (Sync)
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -34,54 +38,40 @@ Simple synchronous tools. Implement ``_run()``:
 
 .. code-block:: python
 
+   from pathlib import Path
    from aideforge.tools import BaseAideForgeTool
-   from pydantic import BaseModel
 
-   class EchoTool(BaseAideForgeTool):
-       name: str = "echo"
-       description: str = "Echo back the input: {message}"
-
-       class Config(BaseModel):
-           message: str
+   class ListDirTool(BaseAideForgeTool):
+       name: str = "listdir"
+       description: str = "List files in given directory using filter {filter}"
+       path: str = "."
+       filter: str = "*"
 
        def _run(self, message: str, **kwargs) -> str:
-           return f"Echo: {message}"
+           files = [p.name for p in Path(self.path).glob(self.filter)]
+           return files
 
-* **Description templating** — ``{message}`` in description replaced with
-  ``self.model_dump()`` values via ``update_description()``
-* **Pydantic config** — Define ``Config`` inner class for validation
+    mytool = ProconfiguredTool(
+        tool=ListDirTool,
+        config={"path": "/home/user/docs", "filter": "*.md"},
+    )
+    # Model gets the filter in description, but not path
 
-AideForgeStructuredTool (Structured Input)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Tools with explicit argument schema. Best for LLM function calling:
-
-.. code-block:: python
-
-   from aideforge.tools import AideForgeStructuredTool
-   from pydantic import BaseModel
-
-   class SearchInput(BaseModel):
-       query: str
-       max_results: int = 5
-
-   class WebSearchTool(AideForgeStructuredTool):
-       name: str = "web_search"
-       description: str = "Search the web for {query}"
-       args_schema: type = SearchInput
-
-       def _run(self, query: str, max_results: int = 5, **kwargs) -> str:
-           # Implementation here
-           return f"Results for '{query}'"
-
-* **``args_schema``** — Pydantic model defining tool parameters
-* **Automatic schema** — LangChain generates OpenAPI schema for LLM
+* **Description templating** — Configuration values can optionally be
+  embedded in the tool description using ``{config_value}``
+  placeholders. These are replaced with the corresponding values from
+  ``self.model_dump()``, and the resulting description is provided to the
+  model.
+* **Tool Configuration** - Use the ``PreconfiguredTool`` class to obtain a
+  tool blueprint that already has its configuration applied.
 
 BaseAsyncTool (Async-First)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-For I/O-bound operations (HTTP, file system, subprocesses). Implement
-``_arun()``; ``_run()`` bridges sync contexts automatically:
+For I/O-bound operations (HTTP, file system, subprocesses), implement
+``_arun()``. Unlike LangChain's ``BaseTool``, which requires a synchronous
+``_run()`` implementation, AideForge automatically provides the synchronous
+``_run()`` as a bridge to synchronous contexts.
 
 .. code-block:: python
 
@@ -113,35 +103,14 @@ This allows async tools to work seamlessly in both CLI and programmatic use.
 PreconfiguredTool (Partial Application)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Bundle a tool class with default configuration:
+Bundle a tool class with default configuration: To pass a preconfigured tool
+blueprint to the assistant, ``PreconfiguredTool`` must be used. It allows
+the tool to be configured without creating its runtime instance (the runtime
+is always created by the agent). When used with ``BaseAideForgeTool``,
+it also substitutes the configuration values into the description field,
+meaning that the model will also be aware of these configuration values.
 
-.. code-block:: python
-
-   from aideforge.tools import PreconfiguredTool, BaseAideForgeTool
-
-   class GreetTool(BaseAideForgeTool):
-       name: str = "greet"
-       description: str = "Greet {name} in {language}"
-
-       class Config:
-           name: str
-           language: str = "English"
-
-       def _run(self, name: str, language: str = "English", **kwargs) -> str:
-           greetings = {"English": "Hello", "Spanish": "Hola", "French": "Bonjour"}
-           return f"{greetings.get(language, 'Hello')} {name}!"
-
-   # Pre-configure with defaults
-   spanish_greeter = PreconfiguredTool(
-       tool=GreetTool,
-       config={"language": "Spanish"}
-   )
-
-   # Add to tool pool
-   assistant = Assistant(tool_pool=[spanish_greeter])
-
-When agent uses ``greet`` tool, ``language`` defaults to "Spanish" unless
-overridden in agent's ``ToolConfig``.
+See :ref:`BaseAideForgeTool <baseaideforgetool>` for an example.
 
 Function Tools (Callable)
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -183,7 +152,7 @@ Tools are assigned to agents via ``AgentConfig.tools`` dictionary:
          engine: "duckduckgo"
          max_results: 10
 
-Fields:
+Fields (all optonal):
 
 * **``type``** — Tool type identifier (defaults to dictionary key).
   Allows multiple instances of same tool type with different configs.
@@ -204,14 +173,13 @@ When ``AgentBlueprint.instantiate()`` creates an agent runtime:
 Tool Pool Registration
 ^^^^^^^^^^^^^^^^^^^^^^
 
-Pass tool classes, ``PreconfiguredTool`` instances, or callables to
-``Assistant(tool_pool=[...])``:
+Pass tool classes (blueprint), ``PreconfiguredTool`` instances, or callables
+to ``Assistant(tool_pool=[...])``:
 
 .. code-block:: python
 
    from aideforge.assistant import Assistant
    from aideforge.tools import PreconfiguredTool, BaseAideForgeTool
-   from langchain_core.tools import StructuredTool
 
    class MyTool(BaseAideForgeTool):
        name: str = "my_tool"
@@ -219,13 +187,14 @@ Pass tool classes, ``PreconfiguredTool`` instances, or callables to
        def _run(self, **kwargs): ...
 
    def ad_hoc_func(x: int) -> int:
+       """Description for LLM..."""
        return x * 2
 
    assistant = Assistant(
        tool_pool=[
-           MyTool,                              # Class
+           MyTool,                                 # Class
            PreconfiguredTool(MyTool, {"opt": 1}),  # Pre-configured
-           StructuredTool.from_function(ad_hoc_func),  # Function
+           ad_hoc_func,                            # Function
        ]
    )
 
@@ -261,7 +230,7 @@ Tool Policies
    * - Policy
      - Behavior
    * - ``INHERIT``
-     - Use agent's ``default_tool_policy`` (default)
+     - Inherit the policy from the parent configuration level (default).
    * - ``ALLOW``
      - Execute without prompting
    * - ``ASK``
@@ -275,14 +244,19 @@ Set at three levels (most specific wins):
 2. **Agent default** in ``AgentConfig.default_tool_policy``
 3. **Global default** — ``ASK``
 
-Runtime policy changes via ``/tool`` command:
+When callinf a tool with the ``ASK`` policy in effect, the policy can be
+changed to either ``ALLOW`` or ``DENY``. The change can apply to the current
+run or the entire session, and either to the current tool only or to all
+tools.
 
-.. code-block:: text
+.. Runtime policy changes alsoia ``/tool`` command:
 
-   /tool allow read_file        # Allow in current session
-   /tool deny web_search        # Deny in current session
-   /tool ask calculate          # Ask each time
-   /tool reset read_file        # Restore agent default
+   .. code-block:: text
+   
+      /tool allow read_file        # Allow in current session
+      /tool deny web_search        # Deny in current session
+      /tool ask calculate          # Ask each time
+      /tool reset read_file        # Restore agent default
 
 Creating a Custom Tool: Complete Example
 ----------------------------------------
@@ -297,23 +271,27 @@ Let's build a **directory listing tool** with configuration:
    from pydantic import BaseModel, Field
 
    class ListDirConfig(BaseModel):
-       path: str = Field(default=".", description="Directory to list")
-       show_hidden: bool = Field(default=False, description="Include hidden files")
+       path: str = Field(default=".", description="Directory to list with relative path")
        max_entries: int = Field(default=100, description="Maximum entries to return")
 
    class ListDirTool(BaseAideForgeTool):
        name: str = "list_dir"
-       description: str = "List files in {path} (hidden: {show_hidden})"
+       description: str = "List files in working directory recursively (showing hidden files: {show_hidden})"
        args_schema: type = ListDirConfig
+       root_path: str = Field(default=".", description="Root of working directory to list")
+       show_hidden: bool = Field(default=False, description="Include hidden files")
 
        def _run(
            self,
            path: str = ".",
-           show_hidden: bool = False,
            max_entries: int = 100,
            **kwargs
        ) -> str:
-           p = Path(path).expanduser().resolve()
+           root = self.root_path.expanduser().resolve()
+           p = (root / path).resolve()
+
+           if not p.is_relative_to(root):
+               return f"Error: Path '{path}' does not exist"
            if not p.exists():
                return f"Error: Path '{path}' does not exist"
            if not p.is_dir():
@@ -321,11 +299,11 @@ Let's build a **directory listing tool** with configuration:
 
            entries = []
            for entry in sorted(p.iterdir(), key=lambda e: e.name):
-               if not show_hidden and entry.name.startswith("."):
+               if not self.show_hidden and entry.name.startswith("."):
                    continue
                if len(entries) >= max_entries:
                    break
-               prefix = "📁 " if entry.is_dir() else "📄 "
+               prefix = "d " if entry.is_dir() else "f "
                entries.append(f"{prefix}{entry.name}")
 
            return "\n".join(entries) if entries else "(empty)"
@@ -355,13 +333,12 @@ Use in agent config:
        policy: "allow"
        config:
          show_hidden: true
-         max_entries: 50
+         root_path: "~user/docs"
 
 Best Practices
 --------------
 
 * **Use ``BaseAsyncTool`` for I/O** — Network, filesystem, subprocess calls
-* **Use ``AideForgeStructuredTool`` for LLM-called tools** — Explicit schema
 * **Keep descriptions clear** — LLM uses description to decide when to call
 * **Validate input** — Pydantic models catch errors early
 * **Handle errors gracefully** — Return error strings, don't raise (unless
