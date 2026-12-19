@@ -5,8 +5,10 @@ AideForge uses a **theme system** to control terminal colors and text styles.
 Themes define how different UI elements are rendered — prompts, responses,
 tool calls, errors, and more.
 
-Themes are built on **Rich** (the terminal formatting library) and map
-AideForge's semantic style names to Rich-compatible style strings.
+Themes allow you to define basic text formatting properties (such as color,
+bold, italic, and underline), but also support implementation-specific
+elements, such as Rich module options for the CLI or CSS styles for a web
+interface.
 
 Overview
 --------
@@ -16,7 +18,8 @@ Overview
 * **``TextStyles``** — Collection of styles for all UI elements
 * **``Theme``** — Named theme containing a ``TextStyles`` instance
 * **``theme_collection``** — Built-in theme registry (default, monochrome)
-* **Storage** — Custom themes persisted via ``FileSystemStorage``
+* **Storage** — Custom themes persisted via ``Storage`` objects like
+  ``FileSystemStorage``
 
 Color Formats
 -------------
@@ -25,9 +28,9 @@ Each color attribute accepts:
 
 * **Integer** — 0–255 (256-color palette) or 0–15 (16-color palette)
 * **Hex string** — ``"#rrggbb"`` (true color, 24-bit)
-* **Named color** — Rich color names (e.g., ``"bright_yellow"``, ``"cyan"``,
+* **Named color** — ANSI color names (e.g., ``"bright_yellow"``, ``"cyan"``,
   ``"white"``, ``"bright_black"``)
-* **``None``** — No color (inherit terminal default)
+* **``None``** — No color (inherit from parent style)
 
 ``TextStyle`` attributes:
 * ``color`` — Foreground color
@@ -35,7 +38,8 @@ Each color attribute accepts:
 * ``bold`` — Bold weight
 * ``italic`` — Italic
 * ``decoration`` — ``underline``, ``overline``, ``line-through``, ``double-line``
-* ``custom`` — Additional Rich style attributes (dict)
+* ``custom`` — Additional, solution dependent style attributes (e.g.
+  ``{"rich":{"blink":True}}``)
 
 Style Categories
 ----------------
@@ -53,8 +57,8 @@ Input Styles
      - Description
    * - ``prompt_string``
      - Main prompt (shown before user input)
-   * - ``tool_prompt_string``
-     - Tool approval prompt
+   * - ``approval_prompt_string``
+     - Tool call and other execution approval prompt
    * - ``input``
      - User's typed input text
    * - ``tool_input``
@@ -113,39 +117,8 @@ Application Styles
 Built-in Themes
 ---------------
 
-Default Theme
-^^^^^^^^^^^^^
-
-Colorful, accessible theme with semantic coloring:
-
-.. code-block:: python
-
-   Theme(
-       name="default",
-       text_styles={
-           "welcome_message": {"color": "bright_yellow"},
-           "tool_prompt_string": {"color": "bright_cyan"},
-           "llm_id": {"color": "white"},
-           "llm_thinking": {"color": "bright_black"},
-           "llm_tool_call": {"color": "cyan"},
-           "llm_tool_output": {"color": "cyan"},
-           "response": {"color": "bright_yellow"},
-           "output_error": {"color": "bright_white"},
-           "error": {"color": "bright_red"},
-       },
-   )
-
-Monochrome Theme
-^^^^^^^^^^^^^^^^
-
-No colors — pure text for compatibility or preference:
-
-.. code-block:: python
-
-   Theme(
-       name="monochrome",
-       text_styles={},
-   )
+- **Default Theme** (``default``): Colorful, accessible theme with semantic coloring:
+- **Monochrome Theme** (``monochrome``): No colors — pure text for compatibility or preference.
 
 Using Themes
 ------------
@@ -161,7 +134,7 @@ Set the active theme in ``UiSettings``:
    from aideforge.structs.settings import UiSettings
 
    assistant = Assistant(
-       settings=UiSettings(theme="default")  # or "monochrome"
+       settings=UiSettings(theme="default")
    )
 
 Or change at runtime via slash command:
@@ -201,7 +174,7 @@ Create a theme programmatically:
            "warning": TextStyle(color="#ffb86c"),
            "output_error": TextStyle(color="#ff5555", bgcolor="#282a36"),
            "welcome_message": TextStyle(color="#f1fa8c", bold=True),
-           "tool_prompt_string": TextStyle(color="#8be9fd", bold=True),
+           "approval_prompt_string": TextStyle(color="#8be9fd", bold=True),
        },
    )
 
@@ -254,7 +227,7 @@ Save as ``~/.aideforge/themes/dracula.yaml``:
      welcome_message:
        color: "#f1fa8c"
        bold: true
-     tool_prompt_string:
+     approval_prompt_string:
        color: "#8be9fd"
        bold: true
 
@@ -294,26 +267,9 @@ Programmatic Access
    # Apply to terminal
    terminal.set_theme(theme)
 
-Extending Styles
-----------------
-
-Add custom style attributes via ``custom`` dict (passed to Rich):
-
-.. code-block:: python
-
-   TextStyle(
-       color="white",
-       custom={"blink": True, "strike": True}  # Rich supports blink, strike, etc.
-   )
-
-Rich style names: ``bold``, ``dim``, ``italic``, ``underline``, ``blink``,
-``blink2``, ``reverse``, ``conceal``, ``strike``, ``frame``, ``encircle``,
-``overline``.
-
 See Also
 --------
 
 * :doc:`settings` — ``UiSettings``, ``/settings`` command
 * :doc:`structs` — ``Theme``, ``TextStyle``, ``TextStyles`` API reference
 * :doc:`storage` — Persisting custom themes
-* `Rich Style Documentation <https://rich.readthedocs.io/en/stable/style.html>`_
